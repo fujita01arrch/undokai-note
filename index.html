@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="config.js"></script>
 <title>顧客満足委員会</title>
 <meta name="robots" content="noindex">
 <!-- Firebase SDK -->
@@ -782,20 +783,25 @@ let boardShowResolved = false;
 let _bmSelectedTeamId = null; // null=全体宛
 
 // ── Firebase 設定・初期化 ──
-// ▼ 接続設定。ここだけ、人が貼り付けます。
-// 元のアプリのHTML（26.06.30版）の722行目「const FIREBASE_CONFIG={」から730行目「};」までの9行を写し、下の1行と置きかえてください。
-// 空のままなら、入力した内容はこの端末の中だけに保存されます。
-const FIREBASE_CONFIG={};
-// ▲ 置きかえるのは、この上の1行だけです
-const CLOUD=!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL);
-var currentUser=null,currentRole=CLOUD?'viewer':'admin',checkFailed=false;
+// 接続設定は、同じ場所にある config.js（人が貼り付けるファイル）から読みます。無いとき・空のときは、この端末の中だけに保存します。
+const UK_CFG=typeof FIREBASE_CONFIG==='undefined'||!FIREBASE_CONFIG?{}:FIREBASE_CONFIG;
+const CLOUD=!!(UK_CFG.apiKey&&UK_CFG.databaseURL);
+var currentUser=null,currentRole=CLOUD?'viewer':'admin',blocked='',loadBad=false;
+// 共有しているときは、端末の中に写しを残さない
+function ukStore(k,v){if(!CLOUD)localStorage.setItem(k,v);}
+// 保存先の守りを確かめる。ログインしていない人が読めてしまうときは、開かずに止める。だれに読ませるかは、保存先の決まり（ルール）が決める
+async function ukGuard(){
+  const P='undokai2027/app/currentEventId';
+  try{const r=await fetch(String(UK_CFG.databaseURL).replace(/\/+$/,'')+'/'+P+'.json',{cache:'no-store'});if(r.ok)return 'open';if(r.status!==401&&r.status!==403)return 'net';}catch(e){return 'net';}
+  try{await _db.ref(P).get();return '';}catch(e){return /permission/i.test(String(e&&(e.code||'')+' '+e.message))?'deny':'net';}
+}
 // Firebase が読み込めた場合のみ初期化（読み込み失敗時はローカル保存で動作）
 let _db=null, _dataRef=null;
 try{
   if(CLOUD&&typeof firebase!=='undefined'){
-    firebase.initializeApp(FIREBASE_CONFIG);
+    firebase.initializeApp(UK_CFG);
     _db=firebase.database();
-    _dataRef=_db.ref('committeeData');
+    _dataRef=_db.ref('undokai2027/app'); // 元のアプリの保存場所（committeeData）とは別。読み書きの決まりを1つで守れる
     // Auth 初期化
     const _auth=firebase.auth();
     const _googleProvider=new firebase.auth.GoogleAuthProvider();
@@ -804,22 +810,7 @@ try{
     _auth.onAuthStateChanged(async user=>{
       currentUser=user;
       if(user){
-        const emailKey=user.email.replace(/\./g,',');
-        try{
-          const snap=await _db.ref('committeeData/whitelist/'+emailKey).get();
-          if(snap.exists()){
-            currentRole=snap.val().role||'viewer';
-          } else {
-            currentRole='viewer';
-            const wlSnap=await _db.ref('committeeData/whitelist').get();
-            if(!wlSnap.exists()||!wlSnap.val()){
-              if(confirm('ホワイトリストが空です。あなた（'+user.email+'）を最初の管理者として登録しますか？')){
-                await _db.ref('committeeData/whitelist/'+emailKey).set({email:user.email,role:'admin',name:user.displayName||user.email,addedAt:new Date().toISOString()});
-                currentRole='admin';
-              }
-            }
-          }
-        checkFailed=false;}catch(e){currentRole='viewer';checkFailed=true;}
+        blocked=await ukGuard();currentRole=blocked?'viewer':'member';
         document.getElementById('btn-login').style.display='none';
         const authUser=document.getElementById('auth-user');
         authUser.style.display='flex';
@@ -828,8 +819,8 @@ try{
         document.getElementById('auth-name').textContent=user.displayName||user.email;
         const badge=document.getElementById('auth-role-badge');
         badge.className='role-badge '+currentRole;
-        badge.textContent=currentRole==='admin'?'① 管理者':currentRole==='member'?'② メンバー':'③ 閲覧者';
-        document.getElementById('btn-admin-panel').style.display=currentRole==='admin'?'inline-block':'none';
+        badge.textContent='データ ▾';
+        document.getElementById('btn-admin-panel').style.display='none';
       } else {
         currentRole='viewer';
         document.getElementById('btn-login').style.display='flex';
@@ -970,7 +961,7 @@ async function load(){
       DATA=mergeWithDefaults(raw);
       // ローカルにも旧形式が残っていれば変換後を保存
       if(!raw.eventsData||raw.members||raw.programs){
-        localStorage.setItem('committee_app_v2',JSON.stringify(DATA));
+        ukStore('committee_app_v2',JSON.stringify(DATA));
       }
     } else {
       DATA=def;
@@ -995,7 +986,7 @@ async function load(){
       } else {
         await _dataRef.set(DATA); // 初回：デフォルトを書き込む
       }
-      localStorage.setItem('committee_app_v2',JSON.stringify(DATA));
+      ukStore('committee_app_v2',JSON.stringify(DATA));
       setSaveStatus('saved');
 
       // リアルタイムリスナー
@@ -1005,7 +996,7 @@ async function load(){
         if(_isSaving)return;
         if(!snap.exists())return;
         DATA=mergeWithDefaults(snap.val());
-        localStorage.setItem('committee_app_v2',JSON.stringify(DATA));
+        ukStore('committee_app_v2',JSON.stringify(DATA));
         // 入力中は再描画を保留（aaaaa問題防止）
         if(isUserTyping()){
           _pendingRemoteRefresh=true;
@@ -1015,7 +1006,7 @@ async function load(){
         _applyRemoteRefresh();
       });
     }catch(e){
-      console.warn('Firebase load error:',e);
+      console.warn('Firebase load error:',e);loadBad=true;
       setSaveStatus('error');
     }
   } else {
@@ -1052,7 +1043,7 @@ document.addEventListener('focusout',()=>{
 let _saveDebounce=null;
 let _isSaving=false;
 function save(){
-  try{localStorage.setItem('committee_app_v2',JSON.stringify(DATA));}catch(e){}
+  try{ukStore('committee_app_v2',JSON.stringify(DATA));}catch(e){}
   if(!_hasFirebase){setSaveStatus('local');return;}
   clearTimeout(_saveDebounce);
   _saveDebounce=setTimeout(saveToFirebase,1500);
@@ -1102,7 +1093,7 @@ function restoreData(e){
     try{
       const parsed=JSON.parse(ev.target.result);
       DATA=mergeWithDefaults(parsed);
-      localStorage.setItem('committee_app_v2',JSON.stringify(DATA));
+      ukStore('committee_app_v2',JSON.stringify(DATA));
       if(_hasFirebase&&_dataRef){
         setSaveStatus('saving');
         await _dataRef.set(DATA);
@@ -1126,7 +1117,7 @@ async function manualRefresh(){
     const snap=await _dataRef.get();
     if(snap.exists()){
       DATA=mergeWithDefaults(snap.val());
-      localStorage.setItem('committee_app_v2',JSON.stringify(DATA));
+      ukStore('committee_app_v2',JSON.stringify(DATA));
       buildEventSelect();
       safeRender(renderDashboard,'dashboard');
       safeRender(renderBudget,'budget');
@@ -1266,7 +1257,7 @@ function openEventList(){
   const overlay=document.getElementById('eventlist-overlay');
   overlay.style.display='flex';
   const addBtn=document.getElementById('eventlist-add-btn');
-  if(addBtn)addBtn.style.display=currentRole==='admin'?'block':'none';
+  if(addBtn)addBtn.style.display=currentRole!=='viewer'?'block':'none';
   renderEventListBody();
 }
 function closeEventList(){
@@ -1287,7 +1278,7 @@ function renderEventListBody(){
         <div style="font-size:11px;color:var(--tx3);margin-top:1px">${dateStr}</div>
       </div>
       ${!isCur?`<button onclick="switchEvent('${e.id}');closeEventList()" style="font-size:11px;padding:3px 8px;border-radius:var(--r4);border:var(--bd2);background:var(--bg);color:var(--tx2);cursor:pointer;white-space:nowrap">切替</button>`:''}
-      ${currentRole==='admin'?`<button onclick="editEventById('${e.id}');renderEventListBody()" style="font-size:11px;padding:3px 8px;border-radius:var(--r4);border:var(--bd2);background:var(--bg);color:var(--tx2);cursor:pointer;white-space:nowrap">編集</button>`:''}
+      ${currentRole!=='viewer'?`<button onclick="editEventById('${e.id}');renderEventListBody()" style="font-size:11px;padding:3px 8px;border-radius:var(--r4);border:var(--bd2);background:var(--bg);color:var(--tx2);cursor:pointer;white-space:nowrap">編集</button>`:''}
       ${currentRole==='admin'&&DATA.events.length>1?`<button onclick="deleteEventFromList('${e.id}')" style="font-size:11px;padding:3px 8px;border-radius:var(--r4);border:var(--bd2);background:var(--bg);color:var(--danger-tx);cursor:pointer;white-space:nowrap">削除</button>`:''}
     </div>`;
   }).join('');
@@ -4115,7 +4106,7 @@ function openAdminPanel(){
 function closeAdminPanel(){document.getElementById('admin-panel-overlay').style.display='none';}
 async function renderWhitelist(){
   if(!_db){document.getElementById('whitelist-body').innerHTML='<div style="color:var(--tx3);font-size:12px">Firebase未接続</div>';return;}
-  const snap=await _db.ref('committeeData/whitelist').get();
+  const snap=await _db.ref('undokai2027/members').get();
   const wl=snap.val()||{};
   const rows=Object.entries(wl).map(([key,v])=>`
     <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:var(--bd)">
@@ -4139,7 +4130,7 @@ async function addToWhitelist(){
   if(!email){alert('Gmailアドレスを入力してください');return;}
   if(!_db){alert('Firebase未接続');return;}
   const emailKey=email.replace(/\./g,',');
-  await _db.ref('committeeData/whitelist/'+emailKey).set({email,role,name:name||email,addedAt:new Date().toISOString()});
+  await _db.ref('undokai2027/members/'+emailKey).set({email,role,name:name||email,addedAt:new Date().toISOString()});
   document.getElementById('wl-email').value='';
   document.getElementById('wl-name').value='';
   renderWhitelist();
@@ -4147,12 +4138,12 @@ async function addToWhitelist(){
 }
 async function removeFromWhitelist(key){
   if(!confirm('このメンバーのアクセス権を削除しますか？'))return;
-  await _db.ref('committeeData/whitelist/'+key).remove();
+  await _db.ref('undokai2027/members/'+key).remove();
   renderWhitelist();
 }
 async function changeWhitelistRole(key,role){
   if(!_db)return;
-  await _db.ref('committeeData/whitelist/'+key+'/role').set(role);
+  await _db.ref('undokai2027/members/'+key+'/role').set(role);
   showToast('権限を変更しました');
 }
 
@@ -4189,20 +4180,32 @@ function ukFill(){
   Object.keys(UK_SEED).forEach(k=>{if(done[k])return;if(ukEmptySect(d,k))ukPut(d,k);done[k]=1;n++;});
   if(n){save();try{localStorage.setItem(UK_MARK,JSON.stringify(done));}catch(e){}}
 }
+// ログイン後（または、この端末の中）に、社内データのファイルから元の画面へ入れる。空の画面だけに入れ、入力ずみの画面は変えない
+const UK_JP={budget:'予算管理',venue:'会場情報',layout:'レイアウト',programs:'開催種目',members:'メンバー・チーム',minutes:'議事録',meetings:'会議の予定'};
+function ukPlan(o){const ev=DATA.events.find(isUkDay),d=(ev&&DATA.eventsData&&DATA.eventsData[ev.id])||emptyEventData(),ks=Object.keys(UK_SECT).filter(k=>o&&o[k]);
+  return {neu:!ev,put:ks.filter(k=>ukEmptySect(d,k)),keep:ks.filter(k=>!ukEmptySect(d,k))};}
+function ukLoad(o){
+  const p=ukPlan(o);if(!p.put.length)return 0;
+  let ev=DATA.events.find(isUkDay);if(!ev){ev={id:uid(),name:'TSUNAGU DAY',date:UK.day(),nextMeeting:'',nextMeetingTime:''};DATA.events.push(ev);}
+  DATA.eventsData=DATA.eventsData||{};const d=DATA.eventsData[ev.id]||(DATA.eventsData[ev.id]=emptyEventData());
+  p.put.forEach(k=>Object.assign(d,JSON.parse(JSON.stringify(Object.fromEntries(UK_SECT[k].filter(f=>o[k][f]!==undefined).map(f=>[f,o[k][f]]))))));
+  DATA.currentEventId=ev.id;ukSetOpen('budget',true);ukSetOpen('programs',true);save();buildEventSelect();renderAllTabs();return p.put.length;}
 function ukFillOne(k){ukPut(evData(),k);if(k==='budget'||k==='programs')ukSetOpen(k,true);save();renderAllTabs();showToast('資料の内容を入れました');}
 const ukShow={};
 const UK_NOTE={
- budget:['予算の金額は、社内用ファイルにあります','このページはだれでも見られるので、金額は入れていません。社内用ファイルの「予算管理」に、承認ずみの予算を費目ごとの内訳つきで入れてあります。'],
+ budget:['予算の金額は、社内用ファイルにあります','このページは、まだログインなしで見られるので、金額は入れていません。社内用ファイルの「予算管理」に、承認ずみの予算を費目ごとの内訳つきで入れてあります。'],
  venue:['会場のくわしい情報は、社内用ファイルにあります','会場名・住所・連絡先・駐車場・決まりごとは、社内用ファイルの「会場情報」に入れてあります。'],
  layout:['会場の寸法と配置は、社内用ファイルにあります','競技ごとの配置の案も、社内用ファイルで見られます。'],
  members:['メンバーの名前は、社内用ファイルにあります','メンバーと当日の担当は、社内用ファイルの「メンバー」に入れてあります。'],
  teams:['担当の割り振りは、社内用ファイルにあります','当日の係と、種目ごとの担当は、社内用ファイルの「チーム・担当」に入れてあります。'],
  minutes:['議事録は、社内用ファイルにあります','話し合いの内容は、社内用ファイルの「議事録」に入れてあります。']};
+if(UK_PUBLIC&&typeof FIREBASE_CONFIG==='undefined')UK_NOTE.budget=['接続設定を読めませんでした','config.js の貼り付けが、途中で切れているか、別の文字が混ざっているようです。9行をもう一度貼り直してください。直るまでは、この端末の中だけに保存します。'];
 function ukWrap(id,base){return function(){
   base();
   const sect=id==='teams'?'members':id,el=document.getElementById('tab-'+id),d=evData();
   if(!isUkDay(currentEvent())||!ukEmptySect(d,sect))return;
-  if(UK_PUBLIC&&UK_NOTE[id]&&!ukShow[id])el.innerHTML=`<div class="card uk-note"><h2>${UK_NOTE[id][0]}</h2><p>${UK_NOTE[id][1]}</p><button onclick="ukShow['${id}']=1;renderAllTabs()">この端末の中だけに入力する</button></div>`;
+  if(UK_PUBLIC&&CLOUD&&UK_NOTE[id]&&!ukShow[id])el.innerHTML=`<div class="card uk-note"><h2>まだ入っていません</h2><p>社内データのファイルを選ぶと、予算・会場・メンバー・議事録などがまとめて入ります。入力ずみの画面は変わりません。</p><button onclick="UK.imp()">社内データを取り込む</button> <button onclick="ukShow['${id}']=1;renderAllTabs()">自分で入力する</button></div>`;
+  else if(UK_PUBLIC&&UK_NOTE[id]&&!ukShow[id])el.innerHTML=`<div class="card uk-note"><h2>${UK_NOTE[id][0]}</h2><p>${UK_NOTE[id][1]}</p><button onclick="ukShow['${id}']=1;renderAllTabs()">この端末の中だけに入力する</button></div>`;
   else if(UK_SEED[sect])el.insertAdjacentHTML('afterbegin',`<div class="card uk-note"><p>この画面はまだ空です。資料で分かっている内容を入れられます。</p><button onclick="ukFillOne('${sect}')">資料の内容を入れる</button></div>`);
 };}
 // 備考の中のURLを、押せる短いリンクにする
@@ -4244,16 +4247,17 @@ function onTab(id){
   bridge();
 }
 // ログインと許可を確かめるまでは、何も読み込まず、画面にも出さない
-function setGate(msg,btn){
+function setGate(msg,btn,out){
   const g=document.getElementById('gate');g.hidden=!msg;
   ['tabNav','main'].forEach(i=>document.getElementById(i).hidden=!!msg);
   document.querySelector('.event-switcher').hidden=!!msg;
-  if(msg)g.innerHTML=`<h2>委員会のメンバー専用です</h2><p>${msg}</p>${btn?'<button onclick="signInWithGoogle()">Googleでログイン</button>':''}`;
+  if(msg)g.innerHTML=`<h2>社内専用のページです</h2><p>${msg}</p>${btn?'<button onclick="signInWithGoogle()">Googleでログイン</button>':''}${out?'<button onclick="window._auth.signOut()">ログアウトする</button>':''}`;
 }
 let opened=false;
 async function open_(){
   if(opened)return;opened=true;
   await load();
+  if(loadBad){opened=false;return setGate('データを読めませんでした。上書きを防ぐため、止めています。電波を確かめて、開き直してください。');}
   if(!CLOUD)ukFill();
   ukOpenOnce();
   setGate('');
@@ -4264,9 +4268,10 @@ async function open_(){
 }
 function access(user){
   if(opened&&(!user||currentRole==='viewer')){location.reload();return;}
-  if(!user)return setGate('許可されたGoogleアカウントでログインしてください。',true);
-  if(checkFailed)return setGate('メンバーの確認ができませんでした。電波を確かめて、開き直してください。直らないときは、管理する人に伝えてください。');
-  if(currentRole==='viewer')return setGate('このアカウントは、まだ許可されていません。管理する人に、管理者パネルでメンバーに足してもらってください。');
+  if(!user)return setGate('会社のGoogleアカウントでログインしてください。',true);
+  if(blocked==='open')return setGate('保存先の守り（だれが読めるかの決まり）がまだ設定されていないため、止めています。管理する人が設定すると開けます。');
+  if(blocked==='net')return setGate('保存先につながりません。電波を確かめて、開き直してください。直らないときは、管理する人に伝えてください。');
+  if(blocked)return setGate('このアカウントでは開けません。いったんログアウトして、会社のアカウントでログインし直してください。',false,true);
   open_();
 }
 function boot(){
@@ -4284,7 +4289,7 @@ function boot(){
     document.querySelector('[onclick="signOutGoogle()"]').parentElement.style.display='none';
     open_();
   }else if(!_hasFirebase)setGate('保存先につながりません。電波を確かめて、開き直してください。');
-  else setGate('メンバーかどうかを確かめています。');
+  else setGate('ログインを確かめています。');
 }
 </script>
 <template id="uk-tpl"><style>
@@ -6404,9 +6409,8 @@ function draw0(){
 function filters(){const k=KIND[view];if(F1[view]){$('f1').innerHTML=F1[view].map(x=>`<option>${x}</option>`).join('');f1=F1[view][0]}if(ST[k]){$('f2').innerHTML=['残り','すべて',...ST[k]].map(x=>`<option value="${x}">${x==='残り'?'残りだけ':x}</option>`).join('');f2='残り'}}
 function route(){const [h,s,w]=location.hash.slice(1).split('/');if(w)gsub=w==='plan'?'plan':'prep';if(booted&&!V[h])return;if(V[h]&&booted&&!shown())return switchTab('undokai');view=V[h]?h:'home';if(view==='games'&&s)topic=s;adding='';ft='';$('find').value='';filters();const k=hit;draw();{const c=$('nav').querySelector('[aria-current]');$('nav').scrollLeft=c.offsetLeft-60}if(!k&&shown())scrollTo(0,0)}
 const DB_PATH='undokai2027';                    // 運動会だけの保存場所。元のアプリの場所とは別です
-const MEMBER_PATH='committeeData/whitelist/';   // 元のアプリの「アクセス許可メンバー」。読むのは自分の1件だけで、書きません
 const LOCAL_KEY='undokai2027_items';
-const CLOUD=!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL);
+const CLOUD=!!(UK_CFG.apiKey&&UK_CFG.databaseURL);
 const FBV='https://www.gstatic.com/firebasejs/10.12.0/firebase-';
 const newId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clean=o=>JSON.parse(JSON.stringify(o));
@@ -6441,18 +6445,18 @@ async function start(){
  firebase.auth().onAuthStateChanged(async u=>{user=u;
   if(!u)return gate('この画面は、許可された委員会のメンバーだけが使えます。');
   gate('メンバーかどうかを確かめています。');
-  let role='';try{const s=await firebase.database().ref(MEMBER_PATH+String(u.email).replace(/\./g,',')+'/role').get();role=s.exists()?s.val():''}catch{return gate('メンバーの確認ができませんでした。管理する人に伝えてください。')}
-  if(user!==u)return;if(!['admin','member'].includes(role))return gate('このアカウントは、まだ許可されていません。管理する人に、元のアプリでメンバーに足してもらってください。');
+  const no=await ukGuard();
+  if(user!==u)return;if(no)return gate('会社のアカウントでログインしてください。');
   locked=false;loaded=false;$('save').textContent='● 接続中';db=cloudStore(firebase,o=>{$('save').textContent='● 同期済み';take(o)},()=>gate('データを開けません。保存場所の読み書きの許可を、管理する人に確かめてもらってください。'))})}
 $('login').onclick=()=>{if(user){if(confirm('ログアウトしますか？'))firebase.auth().signOut()}else firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>say('ログインできませんでした。もう一度お試しください。'))};
 // ── 書き出し・取り込み
 $('exp').onclick=()=>{$('menu').open=false;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'undokai',version:1,items:Object.fromEntries([...items].map(([k,{id,...x}])=>[k,x]))},null,1)],{type:'application/json'}));a.download='運動会_データ_'+iso(today()).replaceAll('-','')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('imp').onclick=()=>{$('menu').open=false;if(!db)return say('ログインしてから取り込んでください。');$('file').click()};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{}
- const inc=d?.app==='undokai'&&d.items&&typeof d.items==='object'?Object.entries(d.items).filter(([k,x])=>/^[\w-]{1,40}$/.test(k)&&x&&['q','d','v','t','b','p','g','c'].includes(x.kind)):[];if(!inc.length)return say('運動会の準備データではないようです。ファイルを確かめてください。');
+ const inc=d?.app==='undokai'&&d.items&&typeof d.items==='object'?Object.entries(d.items).filter(([k,x])=>/^[\w-]{1,40}$/.test(k)&&x&&['q','d','v','t','b','p','g','c'].includes(x.kind)):[];const O=d?.app==='undokai'&&d.orig&&typeof d.orig==='object'&&typeof ukPlan==='function'?d.orig:null,pl=O?ukPlan(O):{put:[],keep:[]};if(!inc.length)return say('運動会の準備データではないようです。ファイルを確かめてください。');
  const un=x=>x&&x.tpl&&!x.updated,neu=inc.filter(([k])=>!items.has(k)||un(items.get(k))),dup=inc.length-neu.length,old=[...items.values()].filter(un).map(x=>x.id);
- $('form').innerHTML=`<h2>準備データを取り込む</h2><p>新しく入るもの：<b>${neu.length}件</b><br>すでに同じ項目があるもの：<b>${dup}件</b></p>${dup?'<p class="src">書き込んだ内容を残すなら「新しいものだけ」を選んでください。</p>':''}<div class="bar"><button type="button" class="btn p" id="i-new">${dup?'新しいものだけ取り込む':'取り込む'}</button>${dup?'<button type="button" class="btn late" id="i-all">同じ項目も上書きする</button>':''}<button type="button" class="btn" id="i-no">やめる</button></div>`;
- const go=async l=>{$('dlg').close();const o={};old.forEach(k=>o[k]=null);l.forEach(([k,x])=>o[k]=x);try{await db.many(o);say(l.length+'件を取り込みました')}catch{say('取り込めませんでした。電波と許可を確かめてください。')}};
+ $('form').innerHTML=`<h2>準備データを取り込む</h2><p>新しく入るもの：<b>${neu.length}件</b><br>すでに同じ項目があるもの：<b>${dup}件</b></p>${O?`<p>ほかの画面：${pl.put.length?`<b>${pl.put.map(k=>UK_JP[k]).join('・')}</b>に入れます${pl.neu?'（イベント「TSUNAGU DAY」を足して、表示を切り替えます）':''}。`:''}${pl.keep.length?`${pl.keep.map(k=>UK_JP[k]).join('・')}は入力ずみなので変えません。`:''}</p>`:''}${dup?'<p class="src">書き込んだ内容を残すなら「新しいものだけ」を選んでください。</p>':''}<div class="bar"><button type="button" class="btn p" id="i-new">${dup?'新しいものだけ取り込む':'取り込む'}</button>${dup?'<button type="button" class="btn late" id="i-all">同じ項目も上書きする</button>':''}<button type="button" class="btn" id="i-no">やめる</button></div>`;
+ const go=async l=>{$('dlg').close();const o={};old.forEach(k=>o[k]=null);l.forEach(([k,x])=>o[k]=x);try{await db.many(o);const c=O?ukLoad(O):0;say(l.length+'件'+(c?`と、${c}つの画面`:'')+'を取り込みました')}catch{say('取り込めませんでした。電波と許可を確かめてください。')}};
  $('dlg').showModal();$('i-new').onclick=()=>go(neu);if(dup)$('i-all').onclick=()=>go(inc);$('i-no').onclick=()=>$('dlg').close()};
 const FL={date:'本番の日',venue:'会場',plan:'運動会の予算（円）',total:'全体の予算（円）',events:'これからの予定（1行に1つ。日付｜名前｜くわしく）',topics:'どの競技・分野に出すか（いくつでも）',result:'結果（測った寸法など）',title:'名前',body:'内容',answer:'答え',ask:'聞く相手',group:'分類',pri:'急ぎ度',status:'状態',owner:'担当',due:'期限',qty:'数',how:'用意のしかた',budget:'予算（円）',actual:'実際の金額（円）',url:'商品ページのURL',caution:'確認すること',options:'選択肢（1行に1つ）',reco:'おすすめ',start:'はじまり',end:'おわり',place:'場所',time:'時間',who:'出る人',staff:'必要な係',flow:'進め方（1行に1つ）',tools:'道具（1行に1つ）',safe:'安全（1行に1つ）',medal:'メダル',note:'メモ',src:'出典'};
 const EF={v:['title','result','status','topics','body','note','group'],q:['title','answer','status','pri','ask','due','topics','body','options','note','group'],d:['title','body','topics','group','src','note'],t:['title','owner','due','status','topics','body','note','group'],b:['title','qty','how','budget','actual','status','owner','due','topics','body','url','caution','note','group'],c:['date','venue','plan','total','events'],p:['title','start','end','place','body','note'],g:['title','time','who','staff','flow','tools','safe','medal','note']};
@@ -6508,6 +6512,7 @@ UK.actual=id=>+(items.get(id)?.actual)||0;
 UK.start=()=>!!V[location.hash.slice(1).split('/')[0]];
 UK.show=()=>{if(!UK.start())history.replaceState(null,'','#'+(view==='games'?'games/'+topic:view));route()};
 UK.link=h=>{const k={budget:'b',venue:'v'}[h];if(!k||!items.size)return '';const n=of(k).filter(x=>!fin(x)).length;return n?`残り ${n}件　`:''};
+UK.imp=()=>{switchTab('undokai');$('imp').click()};
 UK.prog=k=>{const g=items.get(k);if(!g)return '';const n=cnt(k),r=(l,v)=>v?`<span><b>${l}</b> ${E(v)}</span>`:'';return `<div class="uk-pg"><span><b>残り</b> 確認 ${n.q}・タスク ${n.t}・準備 ${n.b}</span>${r('係',g.staff)}${r('メダル',g.medal)}</div>`};
 UK.html=same=>{
  if(!items.size)return '';
