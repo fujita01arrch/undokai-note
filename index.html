@@ -445,6 +445,7 @@ button,input,select,textarea{font-family:var(--font)}
 @media(max-width:640px){#uk-link{padding:12px 12px 0}.uk-nums{grid-template-columns:repeat(2,1fr)}.app-header{padding:0 10px;gap:8px}.event-label{display:none}.event-switcher{min-width:0;gap:6px}.event-switcher select{min-width:0;flex:1 1 auto;max-width:34vw}}
 .add-row-btn[style*="flex-shrink:0"]{width:auto}
 @media(max-width:640px){#save-status{width:13px;overflow:hidden;flex:none}.event-switcher select{max-width:46vw}}
+.uk-one{margin-left:auto;padding:6px 14px;border:0;border-radius:var(--r8);background:var(--info-tx);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4369,6 +4370,10 @@ dialog{margin:auto;border:0;border-radius:var(--r12);width:min(600px,calc(100vw 
 .rn3{border:var(--bd);border-radius:var(--r8);overflow:hidden;margin-top:8px}.rh,.rr3{display:grid;grid-template-columns:minmax(0,.8fr) repeat(3,minmax(0,1fr))}.rh{background:var(--bg-sub);font-size:13px;font-weight:600}.rh span{padding:7px 10px;border-left:var(--bd)}.rh span:first-child{border:0}.rr3{border-top:var(--bd);font-size:14px;line-height:1.6}.rr3>div{padding:9px 10px;border-left:var(--bd);overflow-wrap:anywhere}.rr3>div:first-child{border:0}.rr3.sw{background:var(--warn-bg)}.rr3 .lb{display:none}.rr3 .no{color:var(--tx3)}.wh{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}.rr3 textarea,.rr3 input{width:100%}.mv3{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}.sq{padding:4px 10px;min-width:38px}.btn:disabled{opacity:.35}
 .l3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:8px}.l3 ol,.l3 ul{padding-left:1.4em;font-size:14px;margin:6px 0}.l3 li{margin:4px 0}.l3 .hd{min-height:36px}.l3 .eb{min-height:32px;font-size:13px;padding:3px 10px}.le{display:flex;gap:5px;margin-top:6px}.le input{flex:1 1 0;min-width:0;font-size:14px}.le .btn{flex:none}
 @media(max-width:760px){.rh{display:none}.rn3{border:0;border-radius:0;display:grid;gap:8px}.rr3{grid-template-columns:minmax(0,1fr);border:var(--bd);border-radius:var(--r8);padding:8px 12px}.rr3>div{border:0;padding:3px 0;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px}.rr3>.wh{display:flex;font-size:15px;padding-bottom:5px}.rr3 .lb{display:block;font-size:12.5px;color:var(--tx2);padding-top:2px}.rr3.ed>div{grid-template-columns:minmax(0,1fr);gap:2px}.l3{grid-template-columns:minmax(0,1fr)}.tg{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.hs{grid-template-columns:1fr 1fr;gap:3px 10px}.hc{gap:5px}.hc span{gap:2px}.hc i{width:8px;height:8px}.pick{grid-template-columns:1fr 1fr}.frow{grid-template-columns:1fr 1fr}}
+.card-title .r{margin-left:auto}.one-h{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tx2)}.one-h .btn{margin-left:auto}
+.one-o{display:flex;gap:12px;align-items:center;text-align:left;border:var(--bd2);border-radius:var(--r8);background:var(--bg);padding:11px 14px;font-size:15px;line-height:1.5;min-height:48px}.one-o:hover{border-color:var(--info);background:var(--info-bg)}.one-o.on{border-color:var(--success);background:var(--success-bg)}.one-o i{flex:none;font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;font-size:13px}
+.one-d summary{cursor:pointer;font-size:13.5px;color:var(--tx2);display:flex;gap:10px;align-items:center;min-height:36px}.one-d p{margin-top:6px;font-size:14px}.one-f{border-top:var(--bd);padding-top:12px}.one-f #o-n{margin-left:auto}.btn:disabled{opacity:.4}
+.one-h .btn{white-space:nowrap;flex:none}
 /* 委員会アプリの中に置くための調整 */
 .uk{min-height:60vh}.uk>.app-header{height:auto;min-height:46px;padding:6px 20px;background:transparent;border:0;max-width:1140px;margin:0 auto}.uk-t{font-size:17px}
 .uk .tab-btn{height:40px}.uk #save{margin-left:auto;order:2}.uk #sub{margin:0;order:1}.uk #menu{order:3}
@@ -4443,7 +4448,7 @@ const src=x=>x.src?`<p class="src">出典：${E(x.src)}${x.dueAI&&x.due?'　／�
 const set=(x,s)=>{const w=x.kind==='q'?'ask':'owner';return `<div class="set">${x.kind==='v'?'':`<label>${x.kind==='q'?'聞く相手・決める人':'担当'}<input id="o-${E(x.id)}${s}" list="who" data-set="${w}" data-id="${E(x.id)}" value="${E(x[w])}"></label><label>期限<input id="u-${E(x.id)}${s}" type="date" data-set="due" data-id="${E(x.id)}" value="${E(x.due)}"></label>`}<label>状態<select id="s-${E(x.id)}${s}" data-set="status" data-id="${E(x.id)}">${ST[x.kind].map(t=>`<option${t===x.status?' selected':''}>${t}</option>`).join('')}</select></label><button type="button" class="btn" data-ed="${E(x.id)}">くわしく直す</button></div>`};
 function card(x,s=''){const k=x.kind,mid=ST[k]&&!fin(x)&&x.status!==ST[k][0]?bdg(x.status,'info'):'',off=x.status==='不要'?bdg('不要'):'';let m='',b='',u='';
  if(k==='q'){m=(fin(x)?bdg('決定','success'):bdg('要確認','warn')+(x.pri==='急'?bdg('急ぎ','danger'):''))+mid+(fin(x)?'':`<span>${E(x.ask==='委員会'?'委員会で決める':(x.ask||'相手未定')+'に確認')}</span>`)+due(x);u=x.answer?`<small>${fin(x)?'決定':'答え'}：${E(x.answer)}</small>`:'';
-  b=`<p>${E(x.body)}</p>`+(arr(x.options).length?`<div class="ops"><b>選択肢</b>${arr(x.options).map((o,i)=>`<div class="op${x.answer===o?' on':''}"><span>${E(o)}</span>${x.answer===o&&fin(x)?bdg('決定','success'):`<button type="button" class="btn" data-pick="${i}" data-id="${E(x.id)}">これに決める</button>`}</div>`).join('')}</div>`:'')+(x.reco?`<p class="rc"><b>AIのおすすめ</b>${E(x.reco)}</p>`:'')+(x.impact?`<p><b>影響：</b>${E(x.impact)}</p>`:'')+note1(x)+`<div><button type="button" class="btn p" data-ed="${E(x.id)}">${x.answer?'答えを直す':'ほかの答えを書く'}</button></div>`}
+  b=`<p>${E(x.body)}</p>`+(arr(x.options).length?`<div class="ops"><b>選択肢</b>${arr(x.options).map((o,i)=>`<div class="op${x.answer===o?' on':''}"><span>${i+1}. ${E(o)}</span>${x.answer===o&&fin(x)?bdg('決定','success'):`<button type="button" class="btn" data-pick="${i}" data-id="${E(x.id)}">これに決める</button>`}</div>`).join('')}</div>`:'')+(x.reco?`<p class="rc"><b>AIのおすすめ</b>${E(x.reco)}</p>`:'')+(x.impact?`<p><b>決めないと困ること：</b>${E(x.impact)}</p>`:'')+qmore(x)+note1(x)+`<div><button type="button" class="btn p" data-ed="${E(x.id)}">${x.answer?'答えを直す':'ほかの答えを書く'}</button></div>`}
  if(k==='d'){u=x.answer?`<small>${E(x.answer)}</small>`:'';m=(x.level?`<span>${E(x.level.replace(/の決定$/,'').replace(/^承認された予算$/,'承認ずみの予算'))}</span>`:'')+bdg('決定','success');b=`<p>${E(x.body)}</p>`+note1(x)+src(x)+`<div><button type="button" class="btn" data-ed="${E(x.id)}">直す</button></div>`}
  if(k==='v'){m=bdg({1:'行く前に',2:'持っていくもの'}[String(x.group||'')[0]]||'現地で確かめる');u=x.result?`<small>結果：${E(x.result)}</small>`:'';b=`<p>${E(x.body)}</p>`+note1(x)+`<div><button type="button" class="btn p" data-ed="${E(x.id)}">結果を書く</button></div>`}
  if(k==='t'){m=ai(x)+mid+`<span>${E(x.owner||'担当未定')}</span>`+due(x);b=`<p>${E(x.body)}</p>`+note1(x)}
@@ -4454,18 +4459,18 @@ function card(x,s=''){const k=x.kind,mid=ST[k]&&!fin(x)&&x.status!==ST[k][0]?bdg
 function box(k,name,n,inner,i,d,extra=''){return `<details class="g" style="--c:${COL[i%COL.length]}" data-id="${E(k)}"${isOpen(k,d)?' open':''}><summary><h3>${E(name)}</h3>${extra}<span class="badge b-neutral">${n}件</span></summary>${inner}</details>`}
 const PN={急:'急いで決める',高:'次に決める',中:'あとで決めてよい'};
 const inT=x=>tops(x).map(tname);
-const GR={check:{急ぎ順:x=>[PN[x.pri]||PN.中],競技ごと:inT,聞く相手ごと:x=>[x.ask]},task:{時期ごと:x=>[x.group],競技ごと:inT,担当ごと:x=>(x.owner||'担当未定').replace(/（.*?）/g,'').split(/[・、]/)},buy:{種類ごと:x=>[x.group],競技ごと:inT},site:{手順:x=>[x.group]},decided:{分野ごと:x=>[x.group]}};
+const GR={check:{急ぎ順:x=>[x.rank&&!fin(x)?FIRST:PN[x.pri]||PN.中],競技ごと:inT,聞く相手ごと:x=>[x.ask]},task:{時期ごと:x=>[x.group],競技ごと:inT,担当ごと:x=>(x.owner||'担当未定').replace(/（.*?）/g,'').split(/[・、]/)},buy:{種類ごと:x=>[x.group],競技ごと:inT},site:{手順:x=>[x.group]},decided:{分野ごと:x=>[x.group]}};
 function group(a){const o=GR[view],f=o[by[view]]||Object.values(o)[0],m=new Map,all=ft||(f2!=='残り'&&ST[KIND[view]])||view==='decided';
- if(by[view]==='急ぎ順')Object.values(PN).forEach(k=>m.set(k,[]));if(by[view]==='競技ごと')topics().forEach(t=>m.set(t.n,[]));
+ if(by[view]==='急ぎ順')m.set(FIRST,[]),Object.values(PN).forEach(k=>m.set(k,[]));if(by[view]==='競技ごと')topics().forEach(t=>m.set(t.n,[]));
  a.forEach(x=>f(x).forEach(k=>{k=k||'そのほか';m.has(k)||m.set(k,[]);m.get(k).push(x)}));
- let i=0,first=true;return [...m].filter(e=>e[1].length).map(([k,v])=>{const dup=/ごと$/.test(by[view])&&by[view]!=='種類ごと'?'-'+i:'';if(view==='check')v.sort(byDue);
+ let i=0,first=true;return [...m].filter(e=>e[1].length).map(([k,v])=>{const dup=/ごと$/.test(by[view])&&by[view]!=='種類ごと'?'-'+i:'';if(view==='check')v.sort(byFirst);
   const lt=v.filter(late).length,s=view==='buy'?v.reduce((s,x)=>s+Number(x.budget||0),0):0,h=box('g:'+view+':'+k,k,v.length,v.map(x=>card(x,dup)).join('')+(s?`<div class="sum"><span>この分類の予算</span><b>${yen(s)}</b></div>`:''),i++,all||first,lt?bdg('期限切れ '+lt,'danger'):'');first=false;return h}).join('')||'<p class="card empty">あてはまるものがありません。</p>'}
 // ── 競技ごとの準備
 const SEC={q:['確認事項','？','確認すること','相手・決める人'],t:['タスク','→','やること','担当'],b:['準備事項（道具・購入物）','✓','用意するもの','担当']};
 const inTopic=(k,t)=>of(k).filter(x=>tops(x).includes(t));
 const cnt=t=>{const q=[...inTopic('q',t),...inTopic('v',t)],k=inTopic('t',t),b=inTopic('b',t),L=a=>a.filter(x=>!fin(x)).length,al=[...q,...k,...b];return {q:L(q),t:L(k),b:L(b),n:al.length,done:al.length-L(al),pct:al.length?Math.round((al.length-L(al))/al.length*100):0}};
-function sec(k){let a=inTopic(k,topic);if(k==='q')a=[...a.sort((x,y)=>(PR[x.pri]??3)-(PR[y.pri]??3)||byDue(x,y)),...inTopic('v',topic)];if(k==='t')a.sort(byDue);const r=a.filter(x=>!fin(x)),d=a.filter(fin),s=SEC[k],on=adding===k;
- return `<section class="card blk" aria-label="${s[0]}"><div class="hd"><span class="ib">${s[1]}</span><h3>${s[0]}</h3>${r.length?bdg('残り '+r.length,k==='q'?'warn':'neutral'):a.length?bdg('すべて完了','success'):''}</div>${r.map(x=>card(x)).join('')||`<p class="empty">${a.length?'残りはありません。':'まだありません。下の「追加」から入れてください。'}</p>`}${d.length?`<details class="old" data-id="old:${topic}:${k}"${isOpen('old:'+topic+':'+k)?' open':''}><summary>${k==='q'?'決まった':'終わった'}もの ${d.length}件</summary>${d.map(x=>card(x)).join('')}</details>`:''}${on?`<form class="add" id="qa" data-kind="${k}"><label>${s[2]}<input id="qa-t" required></label>${k==='b'?'<label>数<input id="qa-n" placeholder="2個、1式など"></label>':''}<label>${s[3]}<input id="qa-o" list="who"></label><label>期限<input id="qa-d" type="date"></label><button class="btn p">追加する</button><button type="button" class="btn" data-add="">閉じる</button></form>`:`<button type="button" class="add-row-btn" id="add-${k}" data-add="${k}">＋ ${s[0].replace(/（.*/,'')}を追加</button>`}</section>`}
+function sec(k){let a=inTopic(k,topic);if(k==='q')a=[...a.sort(byFirst),...inTopic('v',topic)];if(k==='t')a.sort(byDue);const r=a.filter(x=>!fin(x)),d=a.filter(fin),s=SEC[k],on=adding===k;
+ return `<section class="card blk" aria-label="${s[0]}"><div class="hd"><span class="ib">${s[1]}</span><h3>${s[0]}</h3>${k==='q'&&r.some(x=>x.kind==='q')?'<button type="button" class="btn" data-one="topic">1問ずつ決める</button>':''}${r.length?bdg('残り '+r.length,k==='q'?'warn':'neutral'):a.length?bdg('すべて完了','success'):''}</div>${r.map(x=>card(x)).join('')||`<p class="empty">${a.length?'残りはありません。':'まだありません。下の「追加」から入れてください。'}</p>`}${d.length?`<details class="old" data-id="old:${topic}:${k}"${isOpen('old:'+topic+':'+k)?' open':''}><summary>${k==='q'?'決まった':'終わった'}もの ${d.length}件</summary>${d.map(x=>card(x)).join('')}</details>`:''}${on?`<form class="add" id="qa" data-kind="${k}"><label>${s[2]}<input id="qa-t" required></label>${k==='b'?'<label>数<input id="qa-n" placeholder="2個、1式など"></label>':''}<label>${s[3]}<input id="qa-o" list="who"></label><label>期限<input id="qa-d" type="date"></label><button class="btn p">追加する</button><button type="button" class="btn" data-add="">閉じる</button></form>`:`<button type="button" class="add-row-btn" id="add-${k}" data-add="${k}">＋ ${s[0].replace(/（.*/,'')}を追加</button>`}</section>`}
 function games(){const T=topics();if(!T.some(t=>t.k===topic))topic=T[0].k;const c=T.find(t=>t.k===topic),g=c.g,n=cnt(topic);
  const item=t=>{const z=cnt(t.k),r=z.q+z.t+z.b;return `<a class="min-item" style="--c:${t.c}" href="#games/${E(t.k)}"${t.k===topic?' aria-current="page"':''}><span class="min-stripe"></span><span class="min-body"><span class="min-title" style="display:block">${E(t.n)}</span><span class="min-meta" style="display:block">${r?`確認 ${z.q}　タスク ${z.t}　準備 ${z.b}`:'残りなし'}</span></span></a>`};
  const opt=t=>{const z=cnt(t.k);return `<option value="${E(t.k)}"${t.k===topic?' selected':''}>${E(t.n)}（確認 残り${z.q}）</option>`};
@@ -4491,11 +4496,11 @@ function home(){const left=Math.round((DAYOF()-today())/864e5),PLAN=PLANOF(),q=o
  const todo=[...rt,...rq.filter(x=>x.pri==='急')].sort(byDue),lt=[...rt,...rq].filter(late).length,ask={};rq.forEach(x=>ask[x.ask||'相手未定']=(ask[x.ask||'相手未定']||0)+1);
  const num=(n,l,h)=>`<span${h&&n?' class="hot"':''}><b class="${n?'':'ok'}">${n}</b>${l}</span>`;
  return ` <div class="metric-grid"><div class="metric-card"><div class="metric-label">全体の進み具合</div><div class="metric-value">${pct}<small>%</small></div><div class="metric-sub">${all.length}件中 ${dn}件</div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:var(--success)"></div></div></div><a class="metric-card" href="#check"><div class="metric-label">残りの確認事項</div><div class="metric-value" style="color:var(--warn-tx)">${rq.length}<small>件</small></div><div class="metric-sub">うち急ぎ ${ur}件</div><div class="bar-bg"><div class="bar-fill" style="width:${q.length?(q.length-rq.length)/q.length*100:0}%;background:var(--warn)"></div></div></a><a class="metric-card" href="#buy"><div class="metric-label">${PLAN?'運動会の予算の残り':'運動会の予算'}</div><div class="metric-value${re<0?' late':''}">${re<0?'▲':''}${Math.abs(re).toLocaleString()}<small>円</small></div><div class="metric-sub">${PLAN?'予算 '+yen(PLAN):'まだ入れていません'}</div><div class="bar-bg"><div class="bar-fill" style="width:${PLAN?Math.min(100,ac/PLAN*100):0}%;background:var(--info)"></div></div></a></div>
- <h2 class="sec">競技ごとの残り</h2><div class="gm">${T.filter(t=>t.g).map(t=>{const n=cnt(t.k);return `<a href="#games/${E(t.k)}" style="--c:${t.c}"><h3>${E(t.n)}</h3><div class="tm2">${E(String(t.g.time||'時間未定').replace(/（.*/,''))}</div><div class="n">${num(n.q,'確認',1)}${num(n.t,'タスク')}${num(n.b,'準備')}</div><div class="bar-bg"><div class="bar-fill" style="width:${n.pct}%;background:${t.c}"></div></div></a>`}).join('')}</div>
- ${decCard()}<div class="two-col"><section class="card"><div class="card-title"><span class="ib">≡</span>全体・共通の残り</div>${T.filter(t=>t.a).map(t=>{const n=cnt(t.k),s=(a,l,h)=>`<span${h&&a?' class="hot"':''}>${l} ${a}</span>`;return `<a class="cm" href="#games/${t.k}"><b>${t.n}</b>${s(n.q,'確認',1)}${s(n.t,'タスク')}${s(n.b,'準備')}</a>`}).join('')}</section>
+ ${firstCard()}<h2 class="sec">競技ごとの残り</h2><div class="gm">${T.filter(t=>t.g).map(t=>{const n=cnt(t.k);return `<a href="#games/${E(t.k)}" style="--c:${t.c}"><h3>${E(t.n)}</h3><div class="tm2">${E(String(t.g.time||'時間未定').replace(/（.*/,''))}</div><div class="n">${num(n.q,'確認',1)}${num(n.t,'タスク')}${num(n.b,'準備')}</div><div class="bar-bg"><div class="bar-fill" style="width:${n.pct}%;background:${t.c}"></div></div></a>`}).join('')}</div>
+ <div class="two-col"><section class="card"><div class="card-title"><span class="ib">≡</span>全体・共通の残り</div>${T.filter(t=>t.a).map(t=>{const n=cnt(t.k),s=(a,l,h)=>`<span${h&&a?' class="hot"':''}>${l} ${a}</span>`;return `<a class="cm" href="#games/${t.k}"><b>${t.n}</b>${s(n.q,'確認',1)}${s(n.t,'タスク')}${s(n.b,'準備')}</a>`}).join('')}</section>
  <section class="card"><div class="card-title"><span class="ib" style="border-color:var(--warn);color:var(--warn-tx);background:var(--warn-bg)">!</span>まず、やること${lt?bdg('期限切れ '+lt+'件','danger'):''}</div>${todo.slice(0,6).map(x=>`<button type="button" class="go" id="go-${E(x.id)}" data-go="${E(x.id)}"><span>${E(x.title)}</span><span>${due(x)}</span><small>${E(tname(tops(x)[0]))}　／　${E(x.kind==='q'?(x.ask==='委員会'?'委員会で決める':x.ask+'に確認'):x.owner||'担当未定')}</small></button>`).join('')||'<p class="empty">残りはありません。</p>'}</section>
  <section class="card"><div class="card-title"><span class="ib">▦</span>これからの予定</div>${nx.map(e=>{const d=e[0].split('-');return `<div class="mtg-item"><div class="mtg-date"><div class="mtg-date-month">${+d[1]}月</div><div class="mtg-date-day">${+d[2]}</div><div class="mtg-date-dow">${jd(e[0]).slice(-2,-1)}</div></div><div class="mtg-stripe" style="background:var(--info)"></div><div class="mtg-body"><div class="mtg-title">${E(e[1])}</div><div class="mtg-meta">${E(e[2]||'')}</div></div></div>`}).join('')}</section>
- <section class="card"><div class="card-title"><span class="ib">聞</span>相手ごとに、まとめて聞く</div><p class="src" style="margin-bottom:10px">押すと、その相手への質問がまとめてコピーされます。電話やチャットに使えます。</p><div class="bar" style="margin:0">${Object.entries(ask).sort((a,b)=>b[1]-a[1]).map(([n,c],i)=>`<button type="button" class="btn" id="ask${i}" data-ask="${E(n)}">${E(n)}　${c}件</button>`).join('')}</div></section></div>`}
+ <section class="card"><div class="card-title"><span class="ib">聞</span>相手ごとに、まとめて聞く</div><p class="src" style="margin-bottom:10px">押すと、その相手への質問がまとめてコピーされます。電話やチャットに使えます。</p><div class="bar" style="margin:0">${Object.entries(ask).sort((a,b)=>b[1]-a[1]).map(([n,c],i)=>`<button type="button" class="btn" id="ask${i}" data-ask="${E(n)}">${E(n)}　${c}件</button>`).join('')}</div></section></div>${decCard()}`}
 const HINT={check:'丸を押すと、答えを書いて「決まった」にできます。項目を開くと、選択肢とおすすめが見られます。',task:'四角を押すと完了になります。項目を開くと、担当と期限をその場で直せます。',buy:'四角を押すと「用意できた」になります。金額は「くわしく直す」で入れます。',day:'開くと、内容と係の人数が見られます。',source:'もとにした資料の一覧です。',site:'測った寸法は「結果を書く」に入れてください。'};
 const F1={check:['確認事項の全部','当日の流れPDFの点検だけ']};
 let f1='',f2='残り',ft='';
@@ -4507,7 +4512,7 @@ function rows(){let a=of(KIND[view]);if(view==='decided')a=[...of('q').filter(x=
  if(ft)a=a.filter(x=>hay(x).includes(ft.toLowerCase()));
  return a}
 // はじめから入っている項目。決まったことだけを「決定」とし、氏名・金額・取引先・お客様の情報は入れない
-const SEED_ID='public-4';
+const SEED_ID='public-5';
 const START=(()=>{let n=0,m=0;const O={tpl:true,src:''};
  const g=(id,order,title,time,who,medal,flow,tools,safe)=>({id,kind:'g',order,title,time,who,staff:'要確認',medal,flow,tools,safe,map:[],note:'',...O});
  const x=(kind,topic,title,body='',o={})=>({id:'y'+String(++n).padStart(2,'0'),kind,title,body,topics:[].concat(topic),group:{q:'競技',t:'はじめの項目',b:'はじめの項目',v:'測るところ'}[kind],status:{q:'未確認',t:'未着手',b:'未手配',v:'未確認'}[kind],pri:'高',order:n*10,owner:'',ask:kind==='q'?'委員会':'',due:'',options:[],answer:'',note:'',...O,...o});
@@ -4537,6 +4542,989 @@ const START=(()=>{let n=0,m=0;const O={tpl:true,src:''};
  q(G,'金メダル300個を、だれに何個配るか'),b(G,'金メダル','300個'),q('uke','サテンリボンは、購入するか手持ちを使うか'),q('uke','受付に何分かかるか'),t('uke','チーム分けの表と名簿を作る'),b('uke','サテンリボン'),
  q('kai','会場に何時から入り、準備を何分で終えるか'),q('kai','床にテープを貼ってよいか'),v('kai','広さと出入口を測る'),t('kai','現地確認の前に、測る所と持ち物を書き出す'),q('sei','遅れたときに、何を短くするか'),t('sei','司会の台本を作る'),q('kak','けがや急病のとき、だれがどう動くか'),t('kak','係の表を作る'),b('kak','救急箱・冷やすもの'),
  q('baby','乳幼児エリアに、何を置き、何を準備するか'),t('don','借りる物と買う物を分ける'),t('etc','終わったあとの振り返りをする')]})();
+// 点検で足した確認事項（人数・金額・会場・社内の事情は入れない）
+START.push(...[
+{
+"id": "r04",
+"kind": "q",
+"title": "綱引きに、3〜5歳の子を大人と一緒に入れるか",
+"body": "",
+"options": [
+"3〜5歳は試合に入らず応援。決勝の後に、子どもだけで軽く引く1分を作る",
+"準々決勝の4試合だけ3〜5歳も入り、保護者が真後ろに付く。準決勝からは入らない",
+"全試合で全員が入る。3〜5歳は綱のいちばん前にまとめ、係が横に付く"
+],
+"reco": "1つ目です。大人が全力で引く綱に小さい子がいる形を避けられます。1分は28分の枠の中で、準々決勝の入れ替えを早めて作ります。",
+"impact": "綱に引かれて転ぶ、手をはさむ、大人の下敷きになるなどのけがにつながります。",
+"pri": "急",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g02",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 740,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22",
+"rank": 3
+},
+{
+"id": "r15",
+"kind": "q",
+"title": "競技をすぐ止める合図を、どうそろえるか",
+"body": "",
+"options": [
+"全競技共通で、短く1回は始め、長く1回は終わり、短い笛の連続はすぐ止まる、にする",
+"始めと終わりは司会のマイク、笛は危ないときに止めるためだけに使う",
+"始めは笛、終わりは放送の音、危ないときは笛と両手を上げる動きで知らせる"
+],
+"reco": "笛を止めるためだけに使う案がおすすめです。「笛が鳴ったら止まる」の1つだけ覚えれば済みます。綱引きは「止まる、ゆっくり置く」と言葉も決め、マイクが使えない時は手を上げて始めます。",
+"impact": "倒れた人がいても競技が止まらず、けがが大きくなります。",
+"pri": "急",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"g02",
+"g03",
+"g04",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 850,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r16",
+"kind": "q",
+"title": "危ないとき、だれが競技を止めてよいか",
+"body": "",
+"options": [
+"係の全員が止めてよい。再開してよいかは、競技の進行係が決める",
+"競技の進行係と審判だけが止めてよい。ほかの係は大声で審判に知らせる",
+"本部だけが止める。係は無線か電話で本部に知らせ、放送で止める"
+],
+"reco": "1つ目です。いちばん近くで見た人が止めるのが最も早いためです。止めすぎても、失うのは数十秒です。合図の決め方は「競技をすぐ止める合図」の項目で決めます。",
+"impact": "転んだ人がいるのに、続けて走る・引くことが起きます。",
+"pri": "急",
+"due": "",
+"ask": "委員会",
+"topics": [
+"kak",
+"g01",
+"g02",
+"g03",
+"g04",
+"sei"
+],
+"group": "安全",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 860,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r09",
+"kind": "q",
+"title": "両親がリレーに出る間、3歳以上の子をだれが見るか",
+"body": "",
+"options": [
+"両親は第1と第2に分かれて走り、必ず1人が子どもといる。1人で来た方は社員が見守る",
+"チームの場所に社員を置き、走る人の子どもをまとめて見守る",
+"子どものそばに大人が1人残れる家族だけ、リレーに申し込めることにする"
+],
+"reco": "1つ目がおすすめです。社員を大きく増やさずに済みます。希望を聞くときに「同じ家族で2人出るか」「見る大人がいるか」を一緒に聞いてください。",
+"impact": "小さい子が走っている大人の前に出ると、大けがにつながります。親もチームの集合に来られません。",
+"pri": "急",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g04",
+"kak",
+"uke"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 790,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r29",
+"kind": "q",
+"title": "玉入れ1試合7分のうち、玉を投げる時間を何分にするか",
+"body": "",
+"options": [
+"投げるのは1分30秒。入場と説明1分30秒、数える2分、玉戻しと退場2分にする",
+"投げるのは1分。数える時間を2分30秒、玉戻しと退場を2分にする",
+"投げるのは2分。数える時間を1分30秒にし、玉戻しと退場は1分30秒にする"
+],
+"reco": "1分30秒がおすすめです。残り5分30秒を出入りと数える時間に回せます。秒数は目安なので、社員で一度試して直してください。",
+"impact": "1試合で1分のびると4試合で4分遅れます。切替5分がほぼなくなり、綱引きの開始10:08に間に合いません。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"sei"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 990,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22",
+"rank": 5
+},
+{
+"id": "r22",
+"kind": "q",
+"title": "玉入れで、大人と子どもの投げる場所・順番をどう分けるか",
+"body": "",
+"options": [
+"床に線を2本引く。子どもは内側、大人は外側から投げ、始まりは同時にする",
+"はじめの30秒は子どもだけが投げ、合図のあとに大人も加わる",
+"大人は玉を拾って子どもに渡す役だけにし、投げるのは子どもだけにする"
+],
+"reco": "はじめの30秒を子どもだけにする案がおすすめです。小さい子が大人とぶつかりにくく、子どもの見せ場もできます。線の距離は、かごの高さが分かってから決めます。",
+"impact": "大人が前に出て、しゃがんで玉を拾う小さい子とぶつかるおそれがあります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 920,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r23",
+"kind": "q",
+"title": "綱引きの勝ち負けを、何で決めるか",
+"body": "",
+"options": [
+"1回勝負。綱の中央の印が2m動いたら勝ち。1分たったら、印が寄っている側の勝ち",
+"1回勝負。距離の勝ちは作らず、30秒後に印が寄っている側の勝ち",
+"2回引いて場所も入れ替える。1勝1敗なら、代表のじゃんけんで決める"
+],
+"reco": "1つ目がおすすめです。1試合4分に収まり、同点もほぼ出ません。1分後も印が真ん中なら、15秒だけ引き直すと決めておくと安心です。2mと15秒は目安です。",
+"impact": "審判2名の見方が分かれ、その場でもめます。床に引く線の位置も決められません。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g02"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 930,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r30",
+"kind": "q",
+"title": "綱引きの準決勝と決勝の間に、休みを入れるか",
+"body": "",
+"options": [
+"準々決勝だけ引く時間を30秒までにし、決勝の前に2分休む",
+"休みは作らず、続けて決勝をする。そのことを始める前に全員へ伝える"
+],
+"reco": "準々決勝を30秒にする案がおすすめです。4試合×30秒で2分うき、決勝の前に2分休めます。子どもも続けて引くので、けがを防ぐためにも休みが要ります。",
+"impact": "休みなしで全力で引くチームが出ます。不公平に見え、転倒や手のけがも起きやすくなります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g02",
+"sei"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1000,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r31",
+"kind": "q",
+"title": "勝敗の最後の判断をだれがし、やり直しを何回まで認めるか",
+"body": "",
+"options": [
+"競技運営の責任者が最後に決める。やり直しは1試合1回まで、始まって10秒以内だけ",
+"各競技の進行係が最後に決める。やり直しは、けがと道具のこわれだけにする",
+"司会が最後に決める。早く始めたときは注意だけにし、やり直しはしない"
+],
+"reco": "1つ目がおすすめです。判断する人が1名なら答えがぶれません。お客様の動画を見て判定を変えることはしない、と一緒に決めておくと止まりません。10秒は目安です。",
+"impact": "審判が集まって相談する間、全体が止まります。1回のやり直しで1〜2分（目安）のびます。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"g02",
+"g03",
+"g04",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1010,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r53",
+"kind": "q",
+"title": "障害物の次のレースを、どの時点で出発させるか",
+"body": "",
+"options": [
+"2分ごとに必ず出発する。1分30秒たって残る子は、係が一緒にゴールまで歩く",
+"前の組の全員が関門3を過ぎたら出発する。コースに2組いてもよい",
+"前の組が全員ゴールし、復旧の係が手を上げてから出発する"
+],
+"reco": "1つ目がおすすめです。小さい子も必ずゴールでき、残り30秒で道具を戻せます。3歳の子で試し、1分30秒に収まらなければ、バットなどの内容を短くします。",
+"impact": "1レースが30秒のびると16レースで8分遅れます。リレーが12:00のランチにかかるおそれがあります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03",
+"sei"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1230,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r47",
+"kind": "q",
+"title": "障害物で、小さい子に保護者が付いて走ってよいか",
+"body": "",
+"options": [
+"3〜5歳は保護者1名が横に付いてよい。バットとお菓子は子どもが自分でする",
+"保護者は入らず、レーンの係がスタートからゴールまで横に付く",
+"保護者はゴールの線の外で待って呼ぶ。止まった子だけレーンの係が手を引く"
+],
+"reco": "保護者1名まで付いてよい案がおすすめです。泣いて止まる時間を減らせます。きょうだいが同じ組に出る場合は、足りない方にレーンの係が付きます。",
+"impact": "保護者がその場の判断で次々入り、レーンの幅2mの中で隣の子とぶつかります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1170,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r48",
+"kind": "q",
+"title": "子どもと保護者に、障害物の何組目かをどう知らせるか",
+"body": "",
+"options": [
+"受付で渡すリボンに、組の番号とレーンの番号を書いたシールを貼る",
+"家族ごとの配布案内に、子どもの名前の横へ組とレーンの番号を書いておく",
+"番号は配らず、年齢で放送して呼ぶ。来た順に8名ずつ並べる"
+],
+"reco": "リボンに番号を貼る案がおすすめです。係が子どもを見るだけで組が分かり、保護者をさがす必要がありません。番号は「3の5」のように短くします。",
+"impact": "名前を1人ずつ放送で呼ぶことになり、2分ごとの出発に間に合いません。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03",
+"uke"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1180,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r24",
+"kind": "q",
+"title": "出番でないチームを、どこで待たせ、いつ呼ぶか",
+"body": "",
+"options": [
+"チームの場所で座って待つ。玉入れは1試合前、綱引きは2試合前に担当社員が連れて行く",
+"競技の場所の横に、次と次の次の2チームを並ばせる。ほかのチームは自由にする",
+"開会のあとは自由にして、試合の3分前に放送で呼ぶ。来ない人は待たずに始める"
+],
+"reco": "1つ目がおすすめです。自由にすると、戻るのに時間がかかります。玉入れは7分前、綱引きは8分前に動き始める計算です。場所を離れる人は担当社員に声をかけてもらいます。トイレや2階にいる人には、放送と、チームの色の札で知らせます。",
+"impact": "呼んでもそろわず、1試合ごとに1〜2分（目安）ずつ遅れます。長く並ばせると、小さい子が動き回ります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"g02",
+"kai",
+"sei"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 940,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r67",
+"kind": "q",
+"title": "玉入れの玉を、だれが・どうやって数えるか",
+"body": "",
+"options": [
+"集計2名がかごを1つずつ受け持ち、司会の声に合わせて1個ずつ同時に投げ上げて数える",
+"集計2名がかごを1つずつ受け持ち、床に10個ずつ並べて数え、審判がもう1回確かめる",
+"両チームの子ども代表1名ずつが、集計係と一緒に声を出して1個ずつ数える"
+],
+"reco": "1つ目がおすすめです。見ている人にも勝敗が分かり、あとから説明がいりません。1個2秒なら40個で80秒（目安）です。玉の数が多ければ10個ずつに変えます。",
+"impact": "数え方が試合ごとに変わると、結果への不満が出ます。数える時間がのびて次の試合も遅れます。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1370,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r75",
+"kind": "q",
+"title": "玉入れで同じ数になったとき、勝ちをどう決めるか",
+"body": "",
+"options": [
+"両チームを勝ちにして、両方の子どもにメダルを渡す（メダルの数がふえる）",
+"各チームの子ども代表3名が1人1個ずつ投げ、入った数で決める。それも同じなら両方勝ち",
+"チームの代表どうしがじゃんけんを1回して、勝った側の勝ちにする"
+],
+"reco": "両チーム勝ちがおすすめです。時間がのびません。メダルが足りるかは、配り方と一緒に確かめます。",
+"impact": "その場で相談が始まり、審判ごとに答えが変わります。メダルの箱分けの数も足りなくなります。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1450,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r79",
+"kind": "q",
+"title": "障害物の16レースを、どの年齢の順で走り、予備を作るか",
+"body": "",
+"options": [
+"3〜5歳、6〜8歳、9歳以上の順で15組走り、16組目を遅れた子や途中参加の子に使う",
+"9歳以上から始めて見本を見せ、3〜5歳は後半にする。16組目は遅れた子に使う",
+"16組に7〜8名ずつ全員を割り当て、遅れた子はあいているレーンに入れる"
+],
+"reco": "1つ目がおすすめです。小さい子の待ち時間が短く、大きい子が最後なら、親がリレーの集合へ向かいやすくなります。実際の年齢の人数で、組の数は計算し直してください。",
+"impact": "当日に入れる組をさがすことになり、スタート前で列が止まります。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1490,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r68",
+"kind": "q",
+"title": "障害物で、1位・2位などの順位を付けるか",
+"body": "",
+"options": [
+"順位は付けない。判定の係を、ゴールでメダルを渡す係に替える",
+"1位だけをその場で放送し、記録は残さない。判定とメダル係に分ける",
+"1〜3位を記録して放送する。メダル係は待機の社員から足す"
+],
+"reco": "順位を付けない案がおすすめです。全員メダルの考えに合い、人を増やさずにメダル係を作れます。",
+"impact": "判定係が何を見るか分からず、メダルを渡す人がゴールにいない状態になります。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1380,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r76",
+"kind": "q",
+"title": "玉入れと綱引きのメダルを、いつ・どこで渡すか",
+"body": "",
+"options": [
+"退場した先で、チームの担当社員が首にかける。コートの中では渡さない",
+"コートの中で勝ちを伝えたあと、司会の声に合わせて全員に渡す。1分とる",
+"その場では渡さず、11:45の集合写真のときにチームの場所でまとめて渡す"
+],
+"reco": "退場した先で渡す案がおすすめです。次の試合を止めません。綱引きの優勝チームは、最初に走る子から先に渡します。",
+"impact": "コートの中で渡し始めると次のチームが入れません。渡し忘れや、二重に渡すことも起きます。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"g02",
+"sei"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1460,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r77",
+"kind": "q",
+"title": "勝敗を、審判から司会と得点の板へどう伝えるか",
+"body": "",
+"options": [
+"審判が勝った側の手を上げ、集計係が紙に書いて司会へ手渡す。板は本部の1名が書く",
+"進行係がマイクで直接発表し、本部の1名がそれを聞いて板と紙に書く",
+"審判がスマホの連絡用グループに書き、司会と板の係がそれを見て動く"
+],
+"reco": "1つ目がおすすめです。手の合図で会場にすぐ伝わり、紙が残るので聞きまちがいもありません。綱引きとリレーは集計係がいないので、招集の1名が書きます。",
+"impact": "司会が違うチームを放送し、綱引きの次のチームをまちがえて呼びます。リレーの合計点も出せません。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"g02",
+"g04",
+"sei"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1470,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r17",
+"kind": "q",
+"title": "どんな様子なら、相談せずに119番するか",
+"body": "",
+"options": [
+"反応がない・息がおかしい・けいれん・頭を打って吐く等の6つを紙に書き、見た人がすぐ119番する",
+"同じ6つの様子なら救護所の係が119番し、見た人は救護所へ走って知らせる",
+"必ず本部の責任者に知らせ、責任者が見てから119番する"
+],
+"reco": "1つ目です。6つは、反応がない・息がおかしい・けいれん・頭を打って吐くか様子が変・止まらない血・食べたあとの息苦しさです。迷うときは救急の電話相談（#7119）も紙に書きます。",
+"impact": "責任者を探す間に数分たちます。胸の急病や重いアレルギーでは命にかかわります。",
+"pri": "急",
+"due": "",
+"ask": "委員会",
+"topics": [
+"kak"
+],
+"group": "安全",
+"status": "未確認",
+"answer": "",
+"note": "数字は一般的な目安です。使う前に、消防署や病院の案内で確かめてください。",
+"order": 870,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r54",
+"kind": "q",
+"title": "頭を打った子を、競技に戻してよいか",
+"body": "",
+"options": [
+"頭を打ったらその日の競技は終わり。救護所で保護者と30分は様子を見る",
+"救護所で10分見て、保護者がよいと言えば戻る。係が見た様子を紙に書く",
+"戻すかは保護者の判断に任せ、係は様子を聞いて声をかけるだけにする"
+],
+"reco": "1つ目です。頭のけがは、あとから具合が悪くなることがあるためです。障害物のメダルは、走れなくても渡すと決めておくと、子どもも納得しやすくなります。",
+"impact": "係ごとに答えが変わり、戻したあとに具合が悪くなったとき説明ができません。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"kak",
+"g01",
+"g03"
+],
+"group": "安全",
+"status": "未確認",
+"answer": "",
+"note": "数字は一般的な目安です。使う前に、消防署や病院の案内で確かめてください。",
+"order": 1240,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r55",
+"kind": "q",
+"title": "グルグルバットの場所に、レーンの係を固定するか",
+"body": "",
+"options": [
+"レーンの係をバットの所に固定し、玉とゴールの所は係を足して見る",
+"レーンの係は子どもと一緒にスタートからゴールまで横を歩く。道具は復旧2名が戻す",
+"半分がバット、半分が玉の所に立ち、1名で2レーンを見る"
+],
+"reco": "1つ目です。使ったバットを係がその場で受け取るので、床に転がったバットを踏むことも防げます。",
+"impact": "目が回った子が隣のレーンへ倒れ、ぶつかったりバットにつまずいたりします。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03",
+"kak",
+"don"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1250,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r42",
+"kind": "q",
+"title": "障害物のお菓子を、いつ・どこで食べてもらうか",
+"body": "",
+"options": [
+"手で取り、食べるのは12時から保護者と。あめ・ナッツ・丸い物は選ばず、個包装にする",
+"手で取り、ゴールの横に座ってから食べてよい。係1名が見る",
+"口で取るパン食い競争の形にし、小学生以上だけにする。未就学児は手で取る"
+],
+"reco": "1つ目です。食べる前に保護者が原材料を見られるので、アレルギーの事故も減ります。",
+"impact": "息が切れたまま口に入れて詰まらせる、保護者が知らないうちに食べる、ということが起きます。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03",
+"don",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1120,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r82",
+"kind": "q",
+"title": "具合の悪い方に、どんな目安で来場を控えてもらうか",
+"body": "",
+"options": [
+"当日の朝に熱37.5度以上、または前日から吐く・下す方は控える、と前日の案内に書く",
+"目安の数字は出さず、「体調が悪いときは無理をしないで」と前日の案内に書く",
+"前日の案内に書き、さらに受付で家族全員の体調を口頭で聞く"
+],
+"reco": "1つ目です。数字があると家族が自分で決められます。社員にも同じ目安を使います。",
+"impact": "会場で広がると、お客様と社員の両方に病人が出て、後の対応が続きます。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"uke",
+"kak",
+"etc"
+],
+"group": "参加者",
+"status": "未確認",
+"answer": "",
+"note": "数字は一般的な目安です。使う前に、消防署や病院の案内で確かめてください。",
+"order": 1520,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r84",
+"kind": "q",
+"title": "お客様がほかの子の写真をSNSに載せることを、どう案内するか",
+"body": "",
+"options": [
+"撮影は線の外から。ほかの子の顔が分かる写真は載せないで、と開会時と配布案内で伝える",
+"撮影は決めた場所1か所だけにし、係1名が付く。SNSへの投稿は遠慮してもらう",
+"とくに案内せず、苦情があったときに会社から消してもらうよう頼む"
+],
+"reco": "1つ目です。楽しい思い出を残しながら、開会の一言と紙の1行ですみます。撮る人が線の中に入らない効果もあります。",
+"impact": "後から「うちの子が載っている」と苦情が来ても、案内していないと頼みにくくなります。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"sei",
+"kak",
+"uke"
+],
+"group": "時間",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1540,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r21",
+"kind": "q",
+"title": "チームのリボンを、体のどこに結ぶか",
+"body": "",
+"options": [
+"全員、利き手と反対の手首に結ぶ。受付では渡すだけで、家族どうしで結ぶ",
+"大人は手首、未就学児は背中側の服に安全ピンを使わず洗濯ばさみで付ける",
+"全員、上の腕に結ぶ。整列の場所でチーム付きの社員が結ぶのを手伝う"
+],
+"reco": "上の腕に結び、整列の場所で手伝う案です。遠くから色が見え、受付の時間も延びません。首と足首には結ばないことも、あわせて案内します。",
+"impact": "首にかける子や、ほどけて床に落としたリボンで滑る人が出ます。受付で結ぶと、列がさらに長くなります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"uke",
+"g01",
+"g02",
+"g03",
+"kak"
+],
+"group": "参加者",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 910,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r51",
+"kind": "q",
+"title": "チーム（A〜H）を、当日より前に家族へ知らせるか",
+"body": "",
+"options": [
+"2/17〜2/19の前日の案内に、家族ごとのチームの色と記号を書いて送る",
+"前もっては知らせず、受付でリボンを受け取ったときに分かる形にする",
+"2/19に全員へ同じ案内を送り、チームは玄関の表で番号から探してもらう"
+],
+"reco": "前日の案内に書いて送る案です。1行足すだけで済みます。欠席で人数が動いたら、当日に入れ替えがあることも書きます。",
+"impact": "受付で1組ずつ説明することになり、列が進みません。友人どうしのチーム替えの希望も、当日の朝に集中します。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"uke"
+],
+"group": "参加者",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1210,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r58",
+"kind": "q",
+"title": "「3歳以上」は、いつの年齢で分けるか",
+"body": "",
+"options": [
+"2027年2月20日の時点で3歳になっている子を、3歳以上とする",
+"当日の年齢で分け、2歳でも保護者が望めば手をつないで最後のレースに出られる",
+"保育園・幼稚園の学年で分け、年少（満3歳児を含む）から出られることにする"
+],
+"reco": "当日の時点の年齢で分ける案です。だれにでも同じ説明ができ、お菓子とメダルの数も早く決まります。",
+"impact": "当日に「うちの子は出られるのか」と聞かれ、係の答えが分かれます。レースの組とメダルの数もずれます。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03",
+"uke"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1280,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r60",
+"kind": "q",
+"title": "障害物に出なかった3歳以上の子に、メダルを渡すか",
+"body": "",
+"options": [
+"来場した3歳以上の子には、走れなくても、帰るまでに本部で全員に渡す",
+"スタートの線に立った子には渡し、間に合わなかった子にはお菓子だけ渡す",
+"走ってゴールした子だけに渡し、出なかった子には渡さない"
+],
+"reco": "来場した3歳以上の子全員に渡す案です。0〜2歳の分は別の確認事項で決めます。",
+"impact": "泣く子の前で、係がその場で判断することになります。家族によって対応が違うと、不満が残ります。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1300,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r80",
+"kind": "q",
+"title": "上履きのほかに、持ち物として何を案内するか",
+"body": "",
+"options": [
+"羽織る物・敷物・水筒・着替え・靴の説明の5つを、前もって送る案内に書く",
+"上履きとして使える靴の説明だけを足し、ほかは各家族に任せる",
+"5つを書き、敷物だけは会社で用意して各チームの場所に敷いておく"
+],
+"reco": "5つを案内に書く案です。お金がかからず、寒さと座る場所の困りごとを減らせます。敷物をアリーナの床で使ってよいかと、暖房が使えるかは、体育館に聞きます。",
+"impact": "寒くて途中で帰る家族や、床に直接座る祖父母が出ます。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"uke",
+"kai",
+"baby"
+],
+"group": "参加者",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1500,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r70",
+"kind": "q",
+"title": "トイレの時間を、流れの中のどこで声かけするか",
+"body": "",
+"options": [
+"10:03の切替で放送し、綱引きの間に障害物に出る子に行ってもらう",
+"9:20の整列の前と、10:36の切替の2回、放送で声をかける",
+"放送はせず、障害物の招集の係が、並ぶ前に1人ずつ聞く"
+],
+"reco": "10:03に放送する案です。綱引きで自分のチームが出ない間に行けます。列に並んだ後に行った子は、後のレースに回せることも決めておくと安心です。",
+"impact": "障害物の直前にトイレが混み、レースに空きが出ます。5分の切替も延びます。",
+"pri": "中",
+"due": "",
+"ask": "委員会",
+"topics": [
+"sei",
+"g03",
+"kai"
+],
+"group": "時間",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1400,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r45",
+"kind": "q",
+"title": "次の競技を「始めてよい」と、だれが合図するか",
+"body": "",
+"options": [
+"設営の責任者が床を歩いて確かめ、手を上げる合図で司会が始める",
+"競技運営の責任者が設営・招集・救護の3人から「よし」を聞き、司会に伝える",
+"だれの合図も待たず、司会が会場を見て判断し、時刻になったら始める"
+],
+"reco": "競技運営の責任者が3人から「よし」を聞く案です。道具・人・救護の3つを1人に集めると、見落としが減ります。",
+"impact": "片付けている人や落ちた玉が残ったまま始まり、転倒やぶつかりにつながります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"g02",
+"g03",
+"g04",
+"sei",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1150,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r39",
+"kind": "q",
+"title": "通しの練習を、いつ・どこで・だれとするか",
+"body": "",
+"options": [
+"2月上旬に会社の広い場所で、責任者と切替の係が切替3回だけを練習する",
+"前日の夜にアリーナを借り、切替と放送を実際の場所で60分練習する",
+"当日の朝8:40〜8:55に、玉入れから綱引きへの切替だけを1回練習する"
+],
+"reco": "2月上旬に切替の係で練習する案です。直す時間も残ります。前日にアリーナへ入ると決まったときは、放送の確認も足します。",
+"impact": "かかる時間が分からないまま本番になり、道具の足りない物や手順の抜けに当日気づきます。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"sei",
+"kak",
+"don"
+],
+"group": "時間",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1090,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+},
+{
+"id": "r57",
+"kind": "q",
+"title": "障害物の子どもを、何時から・どう呼び集めるか",
+"body": "",
+"options": [
+"10:32から放送とチーム付きの社員で呼び、最初の3レースは決勝に出ない子に入れ替えてよいとする",
+"10:36に全員をレース順に床へ座らせ、終わるまでその場で待ってもらう",
+"レースをチーム順にし、チーム付きの社員が自分の子どもをまとめて連れてくる"
+],
+"reco": "10:32から呼ぶ案です。全員を長く座らせずにすみます。招集の係は、待機の人から足します。",
+"impact": "レースに空きが出たり子どもが見つからなかったりして、16レースが32分に収まりません。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03",
+"sei",
+"kak"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1270,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22"
+}
+]);
+{const K={'会場に何時から入り、準備を何分で終えるか':1,'だれが、何人走るか':2,'受付に何分かかるか':4};START.forEach(x=>{if(K[x.title])x.rank=K[x.title]})}
 {const T={"v": 1, "list": [{"id": "A", "name": "A", "color": "", "adult": "", "kid": ""}, {"id": "B", "name": "B", "color": "", "adult": "", "kid": ""}, {"id": "C", "name": "C", "color": "", "adult": "", "kid": ""}, {"id": "D", "name": "D", "color": "", "adult": "", "kid": ""}, {"id": "E", "name": "E", "color": "", "adult": "", "kid": ""}, {"id": "F", "name": "F", "color": "", "adult": "", "kid": ""}, {"id": "G", "name": "G", "color": "", "adult": "", "kid": ""}, {"id": "H", "name": "H", "color": "", "adult": "", "kid": ""}]},G={"g01": {"tm": {"mode": "same", "who": "all"}, "bo": {"v": 1, "list": [{"type": "vs", "title": "対戦表", "min": 7, "swap": 0, "note": "1試合7分に、入れ替えと玉を数える時間を含みます。"}]}, "run": {"v": 1, "list": [{"when": "はじめる前", "on": "コートに入り、線の外に並ぶ", "next": "待つ場所に並び、チームの色を確かめる", "staff": "玉を床に広げる。かごの支柱を持つ", "ai": true}, {"when": "競技中", "on": "合図で玉を投げる", "next": "入る順番と、投げる場所の説明を聞く", "staff": "時間を計る。支柱を支え、ぶつかりを見る", "ai": true}, {"when": "玉を数える", "on": "線の外に出て、一緒に数える", "next": "入口の近くへ移動する", "staff": "玉を数えて記録し、結果を司会へ伝える", "ai": true}, {"when": "次の試合への入れ替え", "on": "決めた出口から出る", "next": "反対側から入って並ぶ", "staff": "玉を集めて床に戻す。その次のチームを呼ぶ", "ai": true}, {"when": "綱引きへの切り替え（5分）", "on": "整列の場所へ戻る", "next": "綱引きの第1試合のチームが、入口に並ぶ", "staff": "片付ける班：玉とかごを外へ出す\n置く班：綱を中央の目印に合わせて置く", "ai": true}]}}, "g02": {"tm": {"mode": "same", "who": "all"}, "bo": {"v": 1, "list": [{"type": "tour", "title": "トーナメント", "min": 4, "swap": 0, "note": "1試合4分に、入れ替えの時間を含みます。"}]}, "run": {"v": 1, "list": [{"when": "はじめる前", "on": "綱の両側に並ぶ", "next": "待つ場所に並ぶ", "staff": "人数を数え、少ないほうに合わせる。綱の中央を目印に合わせる", "ai": true}, {"when": "競技中", "on": "合図で引く。終わりの合図まで急に離さない", "next": "綱から離れた場所で待つ", "staff": "審判が勝敗を見る。綱の後ろに人を立たせない", "ai": true}, {"when": "結果", "on": "綱をゆっくり置く", "next": "入口の近くへ移動する", "staff": "勝ったチームを記録し、次の相手を伝える", "ai": true}, {"when": "次の試合への入れ替え", "on": "勝ち：待つ場所へ　負け：応援の場所へ", "next": "入って綱の横に並ぶ", "staff": "綱の中央を合わせ直す。その次のチームを呼ぶ", "ai": true}, {"when": "障害物への切り替え（5分）", "on": "保護者は応援の場所へ、子どもは招集の場所へ", "next": "第1〜第3レースの子どもが並ぶ", "staff": "片付ける班：綱を巻いて外へ出す\n置く班：レーンの目印と、障害物を並べる", "ai": true}]}}, "g03": {"tm": {"mode": "solo", "who": "kid"}, "bo": {"v": 1, "list": [{"type": "race", "title": "レースの組み方", "min": 2, "swap": 0, "lanes": 8, "heats": 16}]}, "run": {"v": 1, "list": [{"when": "はじめる前", "on": "スタートの線に並ぶ", "next": "次とその次のレースの子が、招集の場所に並ぶ", "staff": "レーンごとに係が付く。障害物の数を確かめる", "ai": true}, {"when": "競技中", "on": "障害物を順に通る", "next": "前のレースを見ながら待つ", "staff": "転びそうな所で横に付く。落ちた道具をすぐ拾う", "ai": true}, {"when": "ゴールのあと", "on": "メダルを受け取り、保護者の所へ戻る", "next": "スタートの線へ進む", "staff": "メダルを渡す。障害物を元の位置に戻す", "ai": true}, {"when": "リレーへの切り替え（5分）", "on": "チームの場所へ戻る", "next": "リレーに出る人が、チームごとに集まる", "staff": "片付ける班：障害物を外へ出す\n置く班：コーンでコースを作る", "ai": true}]}}, "g04": {"tm": {"mode": "remake", "who": "adult", "n": 4, "check": true, "cnt": {"m1": {"adult": ""}, "m2": {"adult": ""}, "m3": {"adult": ""}, "m4": {"adult": ""}}, "note": "大人の希望者を4チームに組み直す案です。人数は目標で、出る人の決め方は要確認です。"}, "bo": {"v": 1, "list": [{"type": "race", "title": "2レースの合計点", "min": 11, "swap": 0, "pre": 5, "lanes": 4, "heats": 2, "pts": [4, 3, 2, 1], "check": true, "note": "順位の決め方は要確認です。はじめの5分は、走る順番とバトンの確認です。"}]}, "run": {"v": 1, "list": [{"when": "直前の確認（5分）", "on": "走る順番に並び、バトンを確かめる", "next": "第2レースの人は、交代の場所の外で待つ", "staff": "交代の場所を伝える。壁ぎわに人がいないか見る", "ai": true}, {"when": "第1レース", "on": "走る。渡したらコースの内側か外側の決めた場所へ", "next": "走る順番と、足首の準備をする", "staff": "順位を記録する。内側へ渡る人に合図を出す", "ai": true}, {"when": "第2レースへの入れ替え", "on": "決めた場所に集まって待つ", "next": "スタートと交代の場所に並ぶ", "staff": "バトンを集めて渡す。コーンの位置を直す", "ai": true}, {"when": "第2レース", "on": "走る", "next": "", "staff": "順位を記録し、合計点を出して司会へ伝える", "ai": true}, {"when": "集合写真への切り替え", "on": "A〜Hのチームに戻る", "next": "チームごとに並ぶ", "staff": "片付ける班：コーンとバトン\n並べる班：小さい子の家族を前へ案内する", "ai": true}]}}};START.forEach(x=>{if(x.id==='config')x.teams??=T;if(G[x.id])for(const k in G[x.id])x[k]??=G[x.id][k]})}
 // ── 競技の組み立て（①チームの振り分け ②組み方 ③進め方 ④決まり・道具・安全）
 let gsub='prep',down=false;const edx=new Set;
@@ -4686,6 +5674,24 @@ const CH={
  cell:(p,v)=>{const [i,y,x]=p.split('|'),l=boL();l[i].rows[y].c[x]=v;setB(l)},
  run:(p,v)=>{const [i,k]=p.split('|'),l=runL();l[i][k]=v;delete l[i].ai;setR(l)},
  ls:(p,v)=>{const [k,i]=p.split('|'),a=[...arr(G0()[k])];if(v)a[i]=v;else a.splice(i,1);setG(k,a)}};
+// ── 先に決めること・1問ずつ決める
+const FIRST='先に決める（ほかの準備が待っている）';
+const byFirst=(a,b)=>(a.rank??999)-(b.rank??999)||(PR[a.pri]??3)-(PR[b.pri]??3)||byDue(a,b);
+const openQ=()=>of('q').filter(x=>!fin(x)).sort(byFirst);
+const qmore=x=>(arr(x.blocks).length?`<p><b>これが決まらないと進まないこと：</b>${arr(x.blocks).map(E).join('、')}</p>`:'')+(x.cost?`<p><b>お金：</b>${E(x.cost)}</p>`:'')+(x.duewhy&&x.due&&x.dueAI?`<p class="src">期限の理由：${E(x.duewhy)}</p>`:'');
+function firstCard(){const a=openQ();if(!a.length)return '';return `<section class="card"><div class="card-title"><span class="ib" style="border-color:var(--warn);color:var(--warn-tx);background:var(--warn-bg)">!</span>先に決めること<button type="button" class="btn p r" data-one="all">1問ずつ決める</button></div>${a.slice(0,5).map((x,i)=>`<button type="button" class="go" id="fq-${E(x.id)}" data-one="all" data-at="${E(x.id)}"><span>${i+1}. ${E(x.title)}</span><span>${due(x)}</span><small>${E(tname(tops(x)[0]))}　／　${E(x.ask==='委員会'?'委員会で決める':(x.ask||'相手未定')+'に確認')}</small></button>`).join('')}${a.length>5?`<a class="btn" style="display:inline-flex;align-items:center;margin-top:10px;text-decoration:none" href="#check">残り ${a.length}件をすべて見る</a>`:''}</section>`}
+let one=null;
+function askOne(how,at){let l=(how==='topic'?inTopic('q',topic).filter(x=>!fin(x)).sort(byFirst):openQ());const top=l.filter(x=>x.rank);if(how==='all'&&top.length>4&&(!at||top.some(x=>x.id===at)))l=top;l=l.map(x=>x.id);if(!l.length)return say('決めることは残っていません。');one={l,i:Math.max(0,l.indexOf(at)),n:0,top:how==='all'&&top.length===l.length};oneDraw();if(!$('dlg').open)$('dlg').showModal()}
+function oneDraw(){const x=items.get(one.l[one.i]);
+ if(one.i>=one.l.length||!x){$('form').innerHTML=`<h2>ここまでで、おわりです</h2><p>${one.n}件を決めました。残りの確認事項は ${openQ().length}件です。</p><div class="bar">${openQ().length?'<button type="button" class="btn p" id="o-m">続けて、残りを決める</button>':''}<button type="button" class="btn" id="o-x">閉じる</button></div>`;if($('o-m'))$('o-m').onclick=()=>askOne('rest');$('o-x').onclick=()=>$('dlg').close();$('dlg').scrollTop=0;return}
+ const O=arr(x.options);
+ $('form').innerHTML=`<div class="one-h"><span>${one.top?'先に決めること ':''}${one.i+1} / ${one.l.length}　${E(tops(x).map(tname).join('・'))}</span><button type="button" class="btn" id="o-x">閉じる</button></div><h2>${E(x.title)}</h2><p>${E(x.body)}</p>${x.ask&&x.ask!=='委員会'?`<p class="src">${E(x.ask)}に確認してから決めます。聞いている間は「確認中にする」を押してください。</p>`:''}${x.answer?`<p class="nt"><b>${fin(x)?'決定':'いまの答え'}：</b>${E(x.answer)}</p>`:''}${x.reco?`<p class="rc"><b>AIのおすすめ</b>${E(x.reco)}</p>`:''}${O.length?`<div class="ops">${O.map((o,i)=>`<button type="button" class="one-o${x.answer===o?' on':''}" data-o="${i}"><i>${i+1}</i><span>${E(o)}</span></button>`).join('')}</div>`:''}<label>ほかの答え<textarea id="o-t" rows="2" placeholder="選択肢にないときは、ここに書きます"></textarea></label><div class="bar"><button type="button" class="btn p" id="o-s">書いた答えに決める</button></div><details class="one-d"><summary>くわしく（決めないと困ること・期限）</summary>${x.impact?`<p>${E(x.impact)}</p>`:''}${qmore(x)}<p>${x.due?`期限：${jd(x.due)}${x.dueAI?'（目安）':''}　`:''}${E(x.ask==='委員会'?'委員会で決める':(x.ask||'相手未定')+'に確認')}</p>${src(x)}</details><div class="bar one-f"><button type="button" class="btn" id="o-b"${one.i?'':' disabled'}>‹ 前へ</button><button type="button" class="btn" id="o-c">確認中にする</button><button type="button" class="btn" id="o-n">あとで ›</button></div>`;
+ const next=()=>{one.i++;oneDraw()},set=v=>{one.n++;patch(x.id,{answer:v,status:'決まった'},'決まったことに入れました');next()};
+ $('form').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>set(O[+b.dataset.o]));
+ $('o-s').onclick=()=>{const v=$('o-t').value.trim();v?set(v):$('o-t').focus()};
+ $('o-x').onclick=()=>$('dlg').close();$('o-b').onclick=()=>{one.i--;oneDraw()};$('o-n').onclick=next;$('o-c').onclick=()=>{const v=$('o-t').value.trim();patch(x.id,{status:'確認中',...(v?{answer:v}:{})},'確認中にしました');next()};
+ $('dlg').scrollTop=0;$('form').scrollTop=0}
+$('view').addEventListener('click',e=>{const b=e.target.closest('[data-one]');if(b)askOne(b.dataset.one,b.dataset.at)});
 function draw(){draw0();if(booted)bridge()}
 function draw0(){
  const A=R.activeElement,a=A?.id,keep=[...R.querySelectorAll('#qa input')].map(e=>[e.id,e.value]),cur=A&&A.selectionStart!=null?[A.selectionStart,A.value]:null,sc=[...R.querySelectorAll('main .view-toggle')].map(e=>e.scrollLeft),left=Math.round((DAYOF()-today())/864e5);
@@ -4705,7 +5711,7 @@ function draw0(){
  else if(view==='site'){const qs=of('q').filter(x=>x.ask==='体育館'&&!fin(x)).sort(byDue),g=of('g').filter(x=>(x.map||[]).length);ss=seg([['list','チェックリスト'],['map','配置図の案'],['ask',`体育館に聞く ${qs.length}件`]],sub,'sub','現地確認');gi=Math.min(gi,Math.max(0,g.length-1));
   o=sub==='list'?group(rows()):sub==='map'?seg(g.map((x,i)=>[i,gname(x)]),gi,'gi','競技')+(g[gi]?`<section class="card rt" style="display:block">${map(g[gi])}${MN}</section>`:''):`<div class="bar"><button type="button" class="btn p" id="asks" data-ask="体育館">質問をまとめてコピー</button></div><section class="card blk">${qs.map(x=>card(x)).join('')}</section>`}
  else{const r=rows();if(view==='buy'){const PLAN=PLANOF(),TOTAL=TOTALOF(),ac=money(of('b')),d=PLAN?PLAN-ac:0,C=(l,n,s,p,c='')=>`<div class="metric-card"><div class="metric-label">${l}</div><div class="metric-value ${c}">${n}</div><div class="metric-sub">${s}</div>${p==null?'':`<div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:var(--info)"></div></div>`}</div>`,Y=n=>`${n.toLocaleString()}<small>円</small>`;o=`<div class="metric-grid">${C('運動会の予算',Y(PLAN),TOTAL?`全体は${yen(TOTAL)}`:'「日付・予算を設定」で入れます')}${C('いまの見込み',Y(ac),'実際の金額を優先',PLAN?Math.min(100,ac/PLAN*100):0)}${C(d<0?'予算を超えています':'残り',(d<0?'▲':'')+Y(Math.abs(d)),'送料などは未確認',null,d<0?'late':'')}</div>`}
-  o+=group(r);if(view==='check'){const sd=of('q',1).filter(x=>f2==='すべて'||(f2==='残り'?!fin(x):x.status===f2));if(sd.length&&!ft)o+=box('side','運動会とは別の確認（午後の企画）',sd.length,sd.map(x=>card(x)).join(''),6,false)}}
+  if(view==='check'&&!ft&&openQ().length)o+='<div class="bar"><button type="button" class="btn p" data-one="all">1問ずつ決める</button><span class="hint" style="margin:0">急ぐものから順に、選ぶだけで決められます。</span></div>';o+=group(r);if(view==='check'){const sd=of('q',1).filter(x=>f2==='すべて'||(f2==='残り'?!fin(x):x.status===f2));if(sd.length&&!ft)o+=box('side','運動会とは別の確認（午後の企画）',sd.length,sd.map(x=>card(x)).join(''),6,false)}}
  $('ss').innerHTML=ss;$('view').innerHTML=o;[...R.querySelectorAll('main .view-toggle')].forEach((e,i)=>e.scrollLeft=sc[i]||0);
  keep.forEach(([i,v])=>{if($(i))$(i).value=v});
  if(a&&R.activeElement?.id!==a){const n=$(a);n?.focus({preventScroll:true});if(n&&cur&&/^(text|search|textarea)?$/.test(n.type||'')){n.value=cur[1];n.setSelectionRange(cur[0],cur[0])}}
@@ -4724,6 +5730,8 @@ function localStore(on){
  // はじめの内容は1回だけ入れる。画面で書き込んだ項目と、取り込みずみの準備データは上書きしない
  const SK=LOCAL_KEY+'_seed',S=Object.fromEntries(START.map(x=>[x.id,x]));let D=read();
  if(!D)D=S;else if(D.config?.tpl&&localStorage.getItem(SK)!==SEED_ID){for(const k in D)if(D[k].tpl&&!D[k].updated)delete D[k];const had=new Set(Object.values(D).map(x=>x.title));for(const k in S)if(!D[k]&&!had.has(S[k].title))D[k]=S[k];localStorage.setItem(LOCAL_KEY,JSON.stringify(D))}
+ // あとから足した確認事項（rv）は、1回だけ足す。すでにある項目と、書き込んだ内容は変えない
+ {const AK=LOCAL_KEY+'_add',rv=START.filter(x=>x.rv),ad=rv.map(x=>x.rv).sort().pop()||'';if(ad&&localStorage.getItem(AK)!==ad){const had=new Set(Object.values(D).map(x=>x.title));rv.forEach(x=>{if(!D[x.id]&&!had.has(x.title))D[x.id]=x});START.forEach(x=>{const o=D[x.id];if(o&&x.rank&&o.rank==null&&!o.answer)o.rank=x.rank});localStorage.setItem(LOCAL_KEY,JSON.stringify(D));localStorage.setItem(AK,ad)}}
  const put=()=>{localStorage.setItem(LOCAL_KEY,JSON.stringify(D));localStorage.setItem(SK,SEED_ID);on(D)};
  try{localStorage.setItem(SK,SEED_ID)}catch{}
  addEventListener('storage',e=>{if(e.key===LOCAL_KEY){D=read()||{};on(D)}});on(D);
@@ -4810,11 +5818,11 @@ UK.html=same=>{
  const q=of('q'),t=of('t'),b=of('b'),v=of('v'),all=[...q,...t,...b,...v],L=a=>a.filter(x=>!fin(x)),pct=Math.round((all.length-L(all).length)/(all.length||1)*100),lt=L(all).filter(late).length;
  if(!same)return `<div class="card uk-card"><div class="card-title" style="margin:0"><span class="ib">★</span> 運動会（${jd(UK.day())}）　残りの確認 ${L(q).length}件<a href="#home">運動会を開く ›</a></div></div>`;
  const n=(h,l,c,s,u='件')=>`<a href="#${h}"><span>${l}</span><b>${c}<small>${u}</small></b><span>${s}</span></a>`;
- const first=L(q).sort((x,y)=>(PR[x.pri]??3)-(PR[y.pri]??3)||byDue(x,y)).slice(0,5);
+ const first=openQ().slice(0,5);
  return `<div class="card uk-card"><div class="card-title"><span class="ib">★</span> 運動会の準備${lt?bdg('期限切れ '+lt+'件','danger'):''}<a href="#home">くわしく見る ›</a></div>
  <div class="uk-nums">${n('home','進み具合',pct,`${all.length}件中 ${all.length-L(all).length}件`,'%')}${n('check','残りの確認事項',L(q).length,`うち急ぎ ${L(q).filter(x=>x.pri==='急').length}件`)}${n('task','残りのタスク',L(t).length,`${t.length}件中`)}${n('buy','残りの準備物',L(b).length,`${b.length}件中`)}</div>
- ${first.length?`<div class="uk-h">先に決めること</div>${first.map(x=>`<a class="uk-row" href="#games/${E(tops(x)[0])}" data-uk="${E(x.id)}"><span>${E(x.title)}</span><span>${due(x)}</span><small>${E(tname(tops(x)[0]))}　／　${E(x.ask==='委員会'?'委員会で決める':(x.ask||'相手未定')+'に確認')}</small></a>`).join('')}`:''}</div>`};
-document.addEventListener('click',e=>{const a=e.target.closest?.('[data-uk]');if(a){hit=a.dataset.uk;op.set(hit,true)}});
+ ${first.length?`<div class="uk-h" style="display:flex;align-items:center">先に決めること<button type="button" class="uk-one" data-ukone="1">1問ずつ決める</button></div>${first.map(x=>`<a class="uk-row" href="#games/${E(tops(x)[0])}" data-uk="${E(x.id)}"><span>${E(x.title)}</span><span>${due(x)}</span><small>${E(tname(tops(x)[0]))}　／　${E(x.ask==='委員会'?'委員会で決める':(x.ask||'相手未定')+'に確認')}</small></a>`).join('')}`:''}</div>`};
+document.addEventListener('click',e=>{const a=e.target.closest?.('[data-uk],[data-ukone]');if(a?.dataset.ukone){switchTab('undokai');askOne('all');return}if(a){hit=a.dataset.uk;op.set(hit,true)}});
 
 boot();
 })();
