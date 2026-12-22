@@ -4410,7 +4410,7 @@ const OK={v:'確認ずみ',q:'決まった',t:'完了',b:'用意できた'};
 const FIN={v:['確認ずみ','不要'],q:['決まった'],t:['完了','不要'],b:['用意できた','不要']};
 const COL=['#1D9E75','#BA7517','#993556','#185FA5','#7F77DD','#D0562B','#5F7A2E'];
 // 全体・共通の分け方
-const AREA={uke:['受付・参加者','申込、チーム分け、リボン、受付の流れ'],kai:['会場・駐車場','体育館、搬入・搬出、設営、駐車場'],sei:['進行・時間','開会、司会、切替、集合写真、遅れたとき'],kak:['係・安全','係の人数、救護、保険、社員の昼食'],baby:['乳幼児エリア','置く物、場所、係、案内'],don:['道具・レンタル','共通の道具、発注、受取、返却'],etc:['そのほか','予算、お昼、お土産、振り返りなど']};
+const AREA={uke:['受付・参加者','申込、チーム分け、リボン、受付の流れ'],kai:['会場・駐車場','体育館、搬入・搬出、設営、駐車場'],sei:['進行・時間','開会、司会、切替、集合写真、遅れたとき'],kak:['係・安全','係の人数、救護、保険、社員の昼食'],baby:['乳幼児エリア','置く物、場所、係、案内'],don:['道具・レンタル','共通の道具、発注、受取、返却'],car:['キッチンカー','置く場所、車の通り道、許可証、店'],etc:['そのほか','予算、お昼、お土産、振り返りなど']};
 let items=new Map(),db=null,loaded=false,view='home',topic='g01',role='全体',edit=null,gi=0,sub='list',by={},hit='',adding='';
 const op=new Map;
 const cfg=()=>items.get('config')||{};
@@ -5525,7 +5525,473 @@ START.push(...[
 }
 ]);
 {const K={'会場に何時から入り、準備を何分で終えるか':1,'だれが、何人走るか':2,'受付に何分かかるか':4};START.forEach(x=>{if(K[x.title])x.rank=K[x.title]})}
-{const T={"v": 1, "list": [{"id": "A", "name": "A", "color": "", "adult": "", "kid": ""}, {"id": "B", "name": "B", "color": "", "adult": "", "kid": ""}, {"id": "C", "name": "C", "color": "", "adult": "", "kid": ""}, {"id": "D", "name": "D", "color": "", "adult": "", "kid": ""}, {"id": "E", "name": "E", "color": "", "adult": "", "kid": ""}, {"id": "F", "name": "F", "color": "", "adult": "", "kid": ""}, {"id": "G", "name": "G", "color": "", "adult": "", "kid": ""}, {"id": "H", "name": "H", "color": "", "adult": "", "kid": ""}]},G={"g01": {"tm": {"mode": "same", "who": "all"}, "bo": {"v": 1, "list": [{"type": "vs", "title": "対戦表", "min": 7, "swap": 0, "note": "1試合7分に、入れ替えと玉を数える時間を含みます。"}]}, "run": {"v": 1, "list": [{"when": "はじめる前", "on": "コートに入り、線の外に並ぶ", "next": "待つ場所に並び、チームの色を確かめる", "staff": "玉を床に広げる。かごの支柱を持つ", "ai": true}, {"when": "競技中", "on": "合図で玉を投げる", "next": "入る順番と、投げる場所の説明を聞く", "staff": "時間を計る。支柱を支え、ぶつかりを見る", "ai": true}, {"when": "玉を数える", "on": "線の外に出て、一緒に数える", "next": "入口の近くへ移動する", "staff": "玉を数えて記録し、結果を司会へ伝える", "ai": true}, {"when": "次の試合への入れ替え", "on": "決めた出口から出る", "next": "反対側から入って並ぶ", "staff": "玉を集めて床に戻す。その次のチームを呼ぶ", "ai": true}, {"when": "綱引きへの切り替え（5分）", "on": "整列の場所へ戻る", "next": "綱引きの第1試合のチームが、入口に並ぶ", "staff": "片付ける班：玉とかごを外へ出す\n置く班：綱を中央の目印に合わせて置く", "ai": true}]}}, "g02": {"tm": {"mode": "same", "who": "all"}, "bo": {"v": 1, "list": [{"type": "tour", "title": "トーナメント", "min": 4, "swap": 0, "note": "1試合4分に、入れ替えの時間を含みます。"}]}, "run": {"v": 1, "list": [{"when": "はじめる前", "on": "綱の両側に並ぶ", "next": "待つ場所に並ぶ", "staff": "人数を数え、少ないほうに合わせる。綱の中央を目印に合わせる", "ai": true}, {"when": "競技中", "on": "合図で引く。終わりの合図まで急に離さない", "next": "綱から離れた場所で待つ", "staff": "審判が勝敗を見る。綱の後ろに人を立たせない", "ai": true}, {"when": "結果", "on": "綱をゆっくり置く", "next": "入口の近くへ移動する", "staff": "勝ったチームを記録し、次の相手を伝える", "ai": true}, {"when": "次の試合への入れ替え", "on": "勝ち：待つ場所へ　負け：応援の場所へ", "next": "入って綱の横に並ぶ", "staff": "綱の中央を合わせ直す。その次のチームを呼ぶ", "ai": true}, {"when": "障害物への切り替え（5分）", "on": "保護者は応援の場所へ、子どもは招集の場所へ", "next": "第1〜第3レースの子どもが並ぶ", "staff": "片付ける班：綱を巻いて外へ出す\n置く班：レーンの目印と、障害物を並べる", "ai": true}]}}, "g03": {"tm": {"mode": "solo", "who": "kid"}, "bo": {"v": 1, "list": [{"type": "race", "title": "レースの組み方", "min": 2, "swap": 0, "lanes": 8, "heats": 16}]}, "run": {"v": 1, "list": [{"when": "はじめる前", "on": "スタートの線に並ぶ", "next": "次とその次のレースの子が、招集の場所に並ぶ", "staff": "レーンごとに係が付く。障害物の数を確かめる", "ai": true}, {"when": "競技中", "on": "障害物を順に通る", "next": "前のレースを見ながら待つ", "staff": "転びそうな所で横に付く。落ちた道具をすぐ拾う", "ai": true}, {"when": "ゴールのあと", "on": "メダルを受け取り、保護者の所へ戻る", "next": "スタートの線へ進む", "staff": "メダルを渡す。障害物を元の位置に戻す", "ai": true}, {"when": "リレーへの切り替え（5分）", "on": "チームの場所へ戻る", "next": "リレーに出る人が、チームごとに集まる", "staff": "片付ける班：障害物を外へ出す\n置く班：コーンでコースを作る", "ai": true}]}}, "g04": {"tm": {"mode": "remake", "who": "adult", "n": 4, "check": true, "cnt": {"m1": {"adult": ""}, "m2": {"adult": ""}, "m3": {"adult": ""}, "m4": {"adult": ""}}, "note": "大人の希望者を4チームに組み直す案です。人数は目標で、出る人の決め方は要確認です。"}, "bo": {"v": 1, "list": [{"type": "race", "title": "2レースの合計点", "min": 11, "swap": 0, "pre": 5, "lanes": 4, "heats": 2, "pts": [4, 3, 2, 1], "check": true, "note": "順位の決め方は要確認です。はじめの5分は、走る順番とバトンの確認です。"}]}, "run": {"v": 1, "list": [{"when": "直前の確認（5分）", "on": "走る順番に並び、バトンを確かめる", "next": "第2レースの人は、交代の場所の外で待つ", "staff": "交代の場所を伝える。壁ぎわに人がいないか見る", "ai": true}, {"when": "第1レース", "on": "走る。渡したらコースの内側か外側の決めた場所へ", "next": "走る順番と、足首の準備をする", "staff": "順位を記録する。内側へ渡る人に合図を出す", "ai": true}, {"when": "第2レースへの入れ替え", "on": "決めた場所に集まって待つ", "next": "スタートと交代の場所に並ぶ", "staff": "バトンを集めて渡す。コーンの位置を直す", "ai": true}, {"when": "第2レース", "on": "走る", "next": "", "staff": "順位を記録し、合計点を出して司会へ伝える", "ai": true}, {"when": "集合写真への切り替え", "on": "A〜Hのチームに戻る", "next": "チームごとに並ぶ", "staff": "片付ける班：コーンとバトン\n並べる班：小さい子の家族を前へ案内する", "ai": true}]}}};START.forEach(x=>{if(x.id==='config')x.teams??=T;if(G[x.id])for(const k in G[x.id])x[k]??=G[x.id][k]})}
+// TODO表のタブから足した項目（氏名・人数・金額・会場は入れない）
+START.push(...[
+{
+"id": "w01",
+"kind": "t",
+"title": "レンタル品の到着日・返却日と、仮置きする場所を確かめる",
+"body": "",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"don",
+"g01",
+"g02"
+],
+"note": "",
+"order": 1001,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w02",
+"kind": "t",
+"title": "レンタル品の発注もれがないか、返却期日と一緒に確かめる",
+"body": "",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"don",
+"g01",
+"g02"
+],
+"note": "",
+"order": 1002,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w03",
+"kind": "t",
+"title": "参加する方へ、防寒の案内をする",
+"body": "",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"uke"
+],
+"note": "",
+"order": 1003,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w04",
+"kind": "t",
+"title": "参加する方へ、シューズの案内をする",
+"body": "上履きが要ることと、使える靴を伝えます。",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"uke"
+],
+"note": "",
+"order": 1004,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w05",
+"kind": "t",
+"title": "スタッフに、服装・室内履き・防寒を伝える",
+"body": "",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"kak"
+],
+"note": "",
+"order": 1005,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w07",
+"kind": "t",
+"title": "チームの割合を、もう一度確かめる",
+"body": "大人と子どもの人数が、かたよっていないかを見ます。",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"uke"
+],
+"note": "",
+"order": 1007,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w08",
+"kind": "t",
+"title": "チームに入るスタッフを選ぶ",
+"body": "",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"uke",
+"kak"
+],
+"note": "",
+"order": 1008,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w09",
+"kind": "t",
+"title": "各プログラム（切り替えを含む）のタイムスケジュールを最終確認する",
+"body": "",
+"owner": "",
+"due": "",
+"status": "完了",
+"group": "はじめの項目",
+"topics": [
+"sei"
+],
+"note": "",
+"order": 1009,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w10",
+"kind": "t",
+"title": "各プログラムの内容を決める",
+"body": "細かい確認は、確認事項に残しています。",
+"owner": "",
+"due": "",
+"status": "完了",
+"group": "はじめの項目",
+"topics": [
+"g01",
+"g02",
+"g03",
+"g04"
+],
+"note": "",
+"order": 1010,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w11",
+"kind": "t",
+"title": "担当ごとの動きを決める",
+"body": "競技ごとの「進め方」の表に書けます。",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"g01",
+"g02",
+"g03",
+"g04",
+"kak"
+],
+"note": "",
+"order": 1011,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w12",
+"kind": "t",
+"title": "決めた動きをデータにする",
+"body": "",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"g01",
+"g02",
+"g03",
+"g04",
+"kak"
+],
+"note": "",
+"order": 1012,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w13",
+"kind": "t",
+"title": "競技ごとの人員を、はっきり決める",
+"body": "見本を見せる人、かごを持つ人、メダルの係、ゴールテープの係も決めます。",
+"owner": "",
+"due": "",
+"status": "未着手",
+"group": "はじめの項目",
+"topics": [
+"g01",
+"g02",
+"g03",
+"g04",
+"kak"
+],
+"note": "",
+"order": 1013,
+"pri": "高",
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w21",
+"kind": "q",
+"title": "玉入れのメダルは、勝った4チームか、得点の多い2チームか",
+"body": "",
+"options": [
+"勝った4チームの子どもに渡す",
+"4試合が終わってから、得点の多い2チームの子どもに渡す",
+"全チームの子どもに渡す"
+],
+"reco": "1つ目がおすすめです。各試合で勝ち負けが分かり、その場で渡せます。2チームにするなら、4試合の得点を比べて発表する時間が要ります。",
+"impact": "メダルを渡す相手と時間、足りるかどうかが決まりません。",
+"pri": "急",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"don"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1621,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w22",
+"kind": "q",
+"title": "障害物で、先に並ばせるのは5レース分か、3レース先までか",
+"body": "",
+"options": [
+"5レース分を並ばせる",
+"3レース先までにする"
+],
+"reco": "5レース分にするなら、並ぶ場所の広さを現地で確かめ、床に座って待てるようにします。",
+"impact": "招集の係の人数と、並ぶ場所の広さが決まりません。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g03"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1622,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w23",
+"kind": "q",
+"title": "リレーの手順③に、何を入れるか",
+"body": "",
+"options": [
+"③に「スタートの合図をする」を入れる",
+"③に「コースと壁ぎわに人がいないか確かめる」を入れる",
+"2つとも入れる（安全を確かめてから、スタートの合図）",
+"③は不要。空欄を消す"
+],
+"reco": "3つ目がおすすめです。だれがスタートの合図をするかと、安全の確かめが抜けないようにします。",
+"impact": "スタートの合図をする人が決まらないまま、当日になります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g04"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1623,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w31",
+"kind": "q",
+"title": "キッチンカーの営業許可証の写しを、体育館に出す必要があるか",
+"body": "",
+"options": [],
+"reco": "",
+"impact": "当日になって、書類がなく出店できないおそれがあります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"car"
+],
+"group": "関連",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1631,
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w32",
+"kind": "q",
+"title": "キッチンカーを置いてはいけない場所はどこか",
+"body": "",
+"options": [],
+"reco": "",
+"impact": "非常口や車の通り道をふさぐおそれがあります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"car",
+"kai"
+],
+"group": "関連",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1632,
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w33",
+"kind": "q",
+"title": "現地確認の日に、キッチンカーの場所も見られるか",
+"body": "",
+"options": [
+"運動会の現地確認と同じ日に見る",
+"別の日に見る"
+],
+"reco": "同じ日に、担当を分けて見るのがおすすめです。",
+"impact": "現地で見る日が、もう1日要ります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"car",
+"kai"
+],
+"group": "関連",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1633,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "w34",
+"kind": "q",
+"title": "キッチンカーが入る道に、進入禁止の場所はあるか",
+"body": "",
+"options": [],
+"reco": "",
+"impact": "当日の朝に、車が入れないおそれがあります。",
+"pri": "高",
+"due": "",
+"ask": "委員会",
+"topics": [
+"car",
+"kai"
+],
+"group": "関連",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 1634,
+"src": "",
+"tpl": true,
+"rv": "2026-12-22b"
+},
+{
+"id": "r11",
+"kind": "q",
+"title": "玉入れのかごの柱を、だれが何人で支えるか",
+"body": "",
+"options": [
+"かご1基に2名、計4名の大人を別に付ける",
+"かご1基に1名、計2名を付け、台の足に重りを置く",
+"審判が柱を支えながら見る"
+],
+"reco": "1つ目です。2人で1つのかごを持ち、1試合は2チームなので、同時に4名要ります。審判が兼ねると、玉も人も見られません。",
+"impact": "かごが傾いて、下に集まった子どもに当たるおそれがあります。",
+"pri": "急",
+"due": "",
+"ask": "委員会",
+"topics": [
+"g01",
+"kak",
+"don"
+],
+"group": "競技",
+"status": "未確認",
+"answer": "",
+"note": "",
+"order": 810,
+"src": "AIの提案",
+"tpl": true,
+"rv": "2026-12-22b"
+}
+]);
+{const U={
+g01:{flow:['お子様がメインで、大人は補助','スタッフ2人で、かごを持って立つ','2チームずつ対戦する','笛で始め、笛で終わる','かごに入った玉が多いほうが勝ち'],medal:'渡す相手は要確認'},
+g02:{flow:['1面で、順番に行う','競技は1分間','終わりの合図のときに、綱を多く引いていたほうが勝ち'],medal:'優勝チームだけ'},
+g03:{flow:['5レース分ほど整列する（年齢ごとに、ある程度まとめる）','スタッフ4人が見本を見せる','1レースずつスタートする','ゴールで全員にメダルを渡す']},
+g04:{flow:['1周80mを前提にする（現地確認が必要）','バトンを渡して走る','アンカーのゴールで、ゴールテープを使う']},
+p14:{body:'A〜Hのチーム別に並びます。始まる前に「メダルを持ってきてください」と放送します。'}};START.forEach(x=>{if(U[x.id])Object.assign(x,U[x.id],{up:'2026-12-22b'})})}
+{const T={"v": 1, "list": [{"id": "A", "name": "A", "color": "", "adult": "", "kid": ""}, {"id": "B", "name": "B", "color": "", "adult": "", "kid": ""}, {"id": "C", "name": "C", "color": "", "adult": "", "kid": ""}, {"id": "D", "name": "D", "color": "", "adult": "", "kid": ""}, {"id": "E", "name": "E", "color": "", "adult": "", "kid": ""}, {"id": "F", "name": "F", "color": "", "adult": "", "kid": ""}, {"id": "G", "name": "G", "color": "", "adult": "", "kid": ""}, {"id": "H", "name": "H", "color": "", "adult": "", "kid": ""}]},G={"g01": {"tm": {"mode": "same", "who": "all"}, "bo": {"v": 1, "list": [{"type": "vs", "title": "対戦表", "min": 7, "swap": 0, "note": "1試合7分に、入れ替えと玉を数える時間を含みます。"}]}, "run": {"v": 1, "src": "委員会の手順（12/22）", "list": [{"when": "かごの準備", "on": "", "next": "", "staff": "社員2人で、かごを持って立つ"}, {"when": "並ぶ", "on": "円になって準備する", "next": "", "staff": ""}, {"when": "（次のチームの待ち方）", "on": "", "next": "待つ場所に並び、チームの色と、出入りの順番を確かめる", "staff": "次のチームを呼んで並べる", "ai": true}, {"when": "ゲーム", "on": "笛で始め、笛で終わる", "next": "", "staff": "司会が、始まりと終わりの笛を吹く"}, {"when": "かごから離れる", "on": "スタッフの誘導で、いったん離れる", "next": "", "staff": "チームを、かごから離れた所へ誘導する"}, {"when": "玉を数える", "on": "", "next": "", "staff": "玉の数を数えながら、床に散らばるように置く"}, {"when": "チームの入れ替え", "on": "誘導に従って出る", "next": "誘導に従って入る", "staff": "数え終わったら、誘導してチームを入れ替える。玉の散らばりを均等にする"}, {"when": "メダルを渡す", "on": "", "next": "", "staff": "メダルの係が、たくさん得点した2チームの子どもに配る（渡す相手は要確認）"}, {"when": "綱引きへの切り替え（5分）", "on": "整列の場所へ戻る", "next": "綱引きの第1試合のチームが、入口に並ぶ", "staff": "片付ける班：玉とかごを外へ出す\n置く班：綱を中央の目印に合わせて置く", "ai": true}]}}, "g02": {"tm": {"mode": "same", "who": "all"}, "bo": {"v": 1, "list": [{"type": "tour", "title": "トーナメント", "min": 4, "swap": 0, "note": "1試合4分に、入れ替えの時間を含みます。"}]}, "run": {"v": 1, "src": "委員会の手順（12/22）", "list": [{"when": "綱の準備", "on": "", "next": "", "staff": "1面に綱を伸ばす。2試合目からは、綱の場所を直す"}, {"when": "整列", "on": "誘導に従って整列する", "next": "", "staff": "チームを誘導して、整列させる"}, {"when": "（引く前の確かめ）", "on": "", "next": "", "staff": "左右の人数を合わせる。綱の後ろに人がいないか見る", "ai": true}, {"when": "競技（1分間）", "on": "合図で引く", "next": "", "staff": "スタッフの合図で始める。1分間"}, {"when": "終わり", "on": "終わりの合図で、綱を下ろす", "next": "", "staff": "終わりの合図を出す"}, {"when": "結果", "on": "", "next": "", "staff": "スタッフが勝ち負けを発表する"}, {"when": "チームの入れ替え", "on": "", "next": "誘導に従って入る", "staff": "次のチームを誘導する"}, {"when": "優勝の発表", "on": "優勝チームだけ、メダルを受け取る", "next": "", "staff": "優勝チームを発表する"}, {"when": "障害物への切り替え（5分）", "on": "保護者は応援の場所へ、子どもは招集の場所へ", "next": "はじめに走るレースの子どもが並ぶ", "staff": "片付ける班：綱を巻いて外へ出す\n置く班：レーンの目印と、障害物を並べる", "ai": true}]}}, "g03": {"tm": {"mode": "solo", "who": "kid"}, "bo": {"v": 1, "list": [{"type": "race", "title": "レースの組み方", "min": 2, "swap": 0, "lanes": 8, "heats": 16}]}, "run": {"v": 1, "src": "委員会の手順（12/22）", "list": [{"when": "整列", "on": "", "next": "5レース分ほどが並ぶ。年齢ごとに、ある程度まとめる（何レース分かは要確認）", "staff": ""}, {"when": "見本", "on": "見本を見る", "next": "", "staff": "スタッフ4人が、やって見せる"}, {"when": "レース", "on": "1レースずつスタートする", "next": "", "staff": ""}, {"when": "（競技中の見守り）", "on": "", "next": "前のレースを見ながら待ち、1つずつ前へ進む", "staff": "転びそうな所で横に付く。落ちた道具を拾い、元の位置に戻す", "ai": true}, {"when": "ゴール", "on": "退場する方向へ進み、メダルを受け取る", "next": "", "staff": "メダルを渡す"}, {"when": "戻る", "on": "各チームの場所に戻る", "next": "", "staff": ""}, {"when": "リレーへの切り替え（5分）", "on": "チームの場所へ戻る", "next": "リレーに出る人が、チームごとに集まる", "staff": "片付ける班：障害物を外へ出す\n置く班：コーンでコースを作る", "ai": true}]}}, "g04": {"tm": {"mode": "remake", "who": "adult", "n": 4, "check": true, "cnt": {"m1": {"adult": ""}, "m2": {"adult": ""}, "m3": {"adult": ""}, "m4": {"adult": ""}}, "note": "大人の希望者を4チームに組み直す案です。人数は目標で、出る人の決め方は要確認です。"}, "bo": {"v": 1, "list": [{"type": "race", "title": "2レースの合計点", "min": 11, "swap": 0, "pre": 5, "lanes": 4, "heats": 2, "pts": [4, 3, 2, 1], "check": true, "note": "順位の決め方は要確認です。はじめの5分は、走る順番とバトンの確認です。"}]}, "run": {"v": 1, "src": "委員会の手順（12/22）", "list": [{"when": "整列", "on": "整列する", "next": "", "staff": ""}, {"when": "バトンを渡す", "on": "第1走者が、バトンを受け取る", "next": "", "staff": "第1走者にバトンを渡す"}, {"when": "（委員会の手順③が空欄。要確認）", "on": "", "next": "", "staff": ""}, {"when": "次の走者の案内", "on": "", "next": "案内に従って、交代の場所に入る", "staff": "次の走者を案内する"}, {"when": "アンカー", "on": "ゴールテープを切る", "next": "", "staff": "ゴールテープを用意する"}, {"when": "戻る", "on": "各チームの場所に戻る", "next": "", "staff": ""}, {"when": "第2レースへの入れ替え", "on": "決めた場所に集まって待つ", "next": "スタートと交代の場所に並ぶ", "staff": "順位を記録する。バトンを集めて渡し、コーンの位置を直す", "ai": true}, {"when": "集合写真への切り替え", "on": "A〜Hのチームに戻る", "next": "チームごとに並ぶ", "staff": "片付ける班：コーンとバトン\n並べる班：小さい子の家族を前へ案内する", "ai": true}]}}};START.forEach(x=>{if(x.id==='config')x.teams??=T;if(G[x.id])for(const k in G[x.id])x[k]??=G[x.id][k]})}
 // ── 競技の組み立て（①チームの振り分け ②組み方 ③進め方 ④決まり・道具・安全）
 let gsub='prep',down=false;const edx=new Set;
 addEventListener('pointerdown',()=>down=true,true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>down=false,60),true));
@@ -5627,7 +6093,7 @@ function blk(b,i,R,C,t0,len){const on=isEd('b'+i),T=Object.fromEntries(C.L.map(t
 // ③ 進め方（同じ時間に、だれが何をするか）
 const RC=[['on','競技中のチーム'],['next','次のチーム'],['staff','スタッフ']];
 function runCard(g){const L=gx(g,'run').list||[],on=isEd('run');
- return `<section class="card"><div class="hd"><span class="ib">3</span><h3>進め方と切り替え</h3>${edB('run')}</div>${L.some(r=>r.ai)?`<p class="src" style="margin:4px 0 8px">「案」の行は、AIが作ったたたき台です。直すと印が消えます。</p>`:''}
+ return `<section class="card"><div class="hd"><span class="ib">3</span><h3>進め方と切り替え</h3>${edB('run')}</div>${L.length?`<p class="src" style="margin:4px 0 8px">${E(gx(g,'run').src?'もと：'+gx(g,'run').src+'。':'')}${L.some(r=>r.ai)?'「案」の行は、AIが足したたたき台です。直すと印が消えます。':''}</p>`:''}
  ${L.length?`<div class="rn3"><div class="rh"><span>いつ</span>${RC.map(c=>`<span>${c[1]}</span>`).join('')}</div>${L.map((r,i)=>on?`<div class="rr3 ed"><div><label class="lb" for="rw${i}">いつ</label><input type="text" id="rw${i}" data-c="run" data-p="${i}|when" value="${E(r.when)}"><div class="mv3">${btn('rup',i,'↑','btn sq',`aria-label="上へ"${i?'':' disabled'}`)}${btn('rup',i+1,'↓','btn sq',`aria-label="下へ"${i<L.length-1?'':' disabled'}`)}${btn('rdel',i,'消す','btn late')}</div></div>${RC.map(([k,t])=>`<div><label class="lb" for="r${k}${i}">${t}</label><textarea rows="3" id="r${k}${i}" data-c="run" data-p="${i}|${k}">${E(r[k])}</textarea></div>`).join('')}</div>`:`<div class="rr3${/切り替え|切替|入れ替え/.test(r.when)?' sw':''}"><div class="wh"><b>${E(r.when||'—')}</b>${r.ai?bdg('案','info'):''}</div>${RC.map(([k,t])=>`<div${r[k]?'':' class="no"'}><span class="lb">${t}</span>${E(r[k]||'—').replace(/\n/g,'<br>')}</div>`).join('')}</div>`).join('')}</div>`:'<p class="empty">まだありません。</p>'}
  <div class="bar" style="margin:8px 0 0">${btn('radd','','＋ 手順を追加')}${L.length?'':btn('rtpl','','よくある手順を入れる')}</div></section>`}
 // ④ 決まり・道具・安全
@@ -5640,7 +6106,7 @@ const RT=[['はじめる前','コートに入って並ぶ','待つ場所に並�
 const hasRes=g=>(gx(g,'bo').list||[]).some(b=>Object.keys(b.win||{}).length||Object.keys(b.rk||{}).length||(b.order||[]).length);
 function saveTm(n,m){const g=G0(),p={tm:n};if((n.mode!==gx(g,'tm').mode||n.n!==gx(g,'tm').n||n.k!==gx(g,'tm').k)&&hasRes(g))p.hist={list:[{tm:gx(g,'tm'),bo:gx(g,'bo')},...(g.hist?.list||[])].slice(0,12)};patch(topic,p,m||'振り分けを変えました')}
 const cl=x=>JSON.parse(JSON.stringify(x));
-const boL=()=>cl(gx(G0(),'bo').list||[]),setB=(l,m)=>setG('bo',{v:1,list:l},m),runL=()=>cl(gx(G0(),'run').list||[]),setR=(l,m)=>setG('run',{v:1,list:l},m),setT=(l,m)=>patch('config',{teams:{v:1,list:l}},m);
+const boL=()=>cl(gx(G0(),'bo').list||[]),setB=(l,m)=>setG('bo',{v:1,list:l},m),runL=()=>cl(gx(G0(),'run').list||[]),setR=(l,m)=>{const s=gx(G0(),'run').src;setG('run',{v:1,...(s?{src:s.replace(/（画面で直した所あり）$/,'')+'（画面で直した所あり）'}:{}),list:l},m)},setT=(l,m)=>patch('config',{teams:{v:1,list:l}},m);
 const sw=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]];return a};
 const ACT={
  ed:p=>{const k=topic+':'+p;edx.has(k)?edx.delete(k):edx.add(k);draw()},
@@ -5725,13 +6191,21 @@ const CLOUD=!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL);
 const FBV='https://www.gstatic.com/firebasejs/10.12.0/firebase-';
 const newId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clean=o=>JSON.parse(JSON.stringify(o));
+// 前の版の「進め方」。これと同じ（＝まだ直していない）ときだけ、新しい手順に入れ替える
+const RUN0={"g01": "{\"v\":1,\"list\":[{\"when\":\"はじめる前\",\"on\":\"コートに入り、線の外に並ぶ\",\"next\":\"待つ場所に並び、チームの色を確かめる\",\"staff\":\"玉を床に広げる。かごの支柱を持つ\",\"ai\":true},{\"when\":\"競技中\",\"on\":\"合図で玉を投げる\",\"next\":\"入る順番と、投げる場所の説明を聞く\",\"staff\":\"時間を計る。支柱を支え、ぶつかりを見る\",\"ai\":true},{\"when\":\"玉を数える\",\"on\":\"線の外に出て、一緒に数える\",\"next\":\"入口の近くへ移動する\",\"staff\":\"玉を数えて記録し、結果を司会へ伝える\",\"ai\":true},{\"when\":\"次の試合への入れ替え\",\"on\":\"決めた出口から出る\",\"next\":\"反対側から入って並ぶ\",\"staff\":\"玉を集めて床に戻す。その次のチームを呼ぶ\",\"ai\":true},{\"when\":\"綱引きへの切り替え（5分）\",\"on\":\"整列の場所へ戻る\",\"next\":\"綱引きの第1試合のチームが、入口に並ぶ\",\"staff\":\"片付ける班：玉とかごを外へ出す\\n置く班：綱を中央の目印に合わせて置く\",\"ai\":true}]}", "g02": "{\"v\":1,\"list\":[{\"when\":\"はじめる前\",\"on\":\"綱の両側に並ぶ\",\"next\":\"待つ場所に並ぶ\",\"staff\":\"人数を数え、少ないほうに合わせる。綱の中央を目印に合わせる\",\"ai\":true},{\"when\":\"競技中\",\"on\":\"合図で引く。終わりの合図まで急に離さない\",\"next\":\"綱から離れた場所で待つ\",\"staff\":\"審判が勝敗を見る。綱の後ろに人を立たせない\",\"ai\":true},{\"when\":\"結果\",\"on\":\"綱をゆっくり置く\",\"next\":\"入口の近くへ移動する\",\"staff\":\"勝ったチームを記録し、次の相手を伝える\",\"ai\":true},{\"when\":\"次の試合への入れ替え\",\"on\":\"勝ち：待つ場所へ　負け：応援の場所へ\",\"next\":\"入って綱の横に並ぶ\",\"staff\":\"綱の中央を合わせ直す。その次のチームを呼ぶ\",\"ai\":true},{\"when\":\"障害物への切り替え（5分）\",\"on\":\"保護者は応援の場所へ、子どもは招集の場所へ\",\"next\":\"第1〜第3レースの子どもが並ぶ\",\"staff\":\"片付ける班：綱を巻いて外へ出す\\n置く班：レーンの目印と、障害物を並べる\",\"ai\":true}]}", "g03": "{\"v\":1,\"list\":[{\"when\":\"はじめる前\",\"on\":\"スタートの線に並ぶ\",\"next\":\"次とその次のレースの子が、招集の場所に並ぶ\",\"staff\":\"レーンごとに係が付く。障害物の数を確かめる\",\"ai\":true},{\"when\":\"競技中\",\"on\":\"障害物を順に通る\",\"next\":\"前のレースを見ながら待つ\",\"staff\":\"転びそうな所で横に付く。落ちた道具をすぐ拾う\",\"ai\":true},{\"when\":\"ゴールのあと\",\"on\":\"メダルを受け取り、保護者の所へ戻る\",\"next\":\"スタートの線へ進む\",\"staff\":\"メダルを渡す。障害物を元の位置に戻す\",\"ai\":true},{\"when\":\"リレーへの切り替え（5分）\",\"on\":\"チームの場所へ戻る\",\"next\":\"リレーに出る人が、チームごとに集まる\",\"staff\":\"片付ける班：障害物を外へ出す\\n置く班：コーンでコースを作る\",\"ai\":true}]}", "g04": "{\"v\":1,\"list\":[{\"when\":\"直前の確認（5分）\",\"on\":\"走る順番に並び、バトンを確かめる\",\"next\":\"第2レースの人は、交代の場所の外で待つ\",\"staff\":\"交代の場所を伝える。壁ぎわに人がいないか見る\",\"ai\":true},{\"when\":\"第1レース\",\"on\":\"走る。渡したらコースの内側か外側の決めた場所へ\",\"next\":\"走る順番と、足首の準備をする\",\"staff\":\"順位を記録する。内側へ渡る人に合図を出す\",\"ai\":true},{\"when\":\"第2レースへの入れ替え\",\"on\":\"決めた場所に集まって待つ\",\"next\":\"スタートと交代の場所に並ぶ\",\"staff\":\"バトンを集めて渡す。コーンの位置を直す\",\"ai\":true},{\"when\":\"第2レース\",\"on\":\"走る\",\"next\":\"\",\"staff\":\"順位を記録し、合計点を出して司会へ伝える\",\"ai\":true},{\"when\":\"集合写真への切り替え\",\"on\":\"A〜Hのチームに戻る\",\"next\":\"チームごとに並ぶ\",\"staff\":\"片付ける班：コーンとバトン\\n並べる班：小さい子の家族を前へ案内する\",\"ai\":true}]}"};
 function localStore(on){
  const read=()=>{try{return JSON.parse(localStorage.getItem(LOCAL_KEY))}catch{return null}};
  // はじめの内容は1回だけ入れる。画面で書き込んだ項目と、取り込みずみの準備データは上書きしない
  const SK=LOCAL_KEY+'_seed',S=Object.fromEntries(START.map(x=>[x.id,x]));let D=read();
  if(!D)D=S;else if(D.config?.tpl&&localStorage.getItem(SK)!==SEED_ID){for(const k in D)if(D[k].tpl&&!D[k].updated)delete D[k];const had=new Set(Object.values(D).map(x=>x.title));for(const k in S)if(!D[k]&&!had.has(S[k].title))D[k]=S[k];localStorage.setItem(LOCAL_KEY,JSON.stringify(D))}
- // あとから足した確認事項（rv）は、1回だけ足す。すでにある項目と、書き込んだ内容は変えない
- {const AK=LOCAL_KEY+'_add',rv=START.filter(x=>x.rv),ad=rv.map(x=>x.rv).sort().pop()||'';if(ad&&localStorage.getItem(AK)!==ad){const had=new Set(Object.values(D).map(x=>x.title));rv.forEach(x=>{if(!D[x.id]&&!had.has(x.title))D[x.id]=x});START.forEach(x=>{const o=D[x.id];if(o&&x.rank&&o.rank==null&&!o.answer)o.rank=x.rank});localStorage.setItem(LOCAL_KEY,JSON.stringify(D));localStorage.setItem(AK,ad)}}
+ // あとから足した項目（rv）と直した項目（up）は、版が新しいときに1回だけ反映する。画面で書き込んだ項目は変えない
+ {const AK=LOCAL_KEY+'_add',was=localStorage.getItem(AK)||'',ad=START.flatMap(x=>[x.rv||'',x.up||'']).sort().pop()||'';
+  if(ad>was){const had=new Set(Object.values(D).map(x=>x.title));
+   for(const x of START){const o=D[x.id];
+    if(x.rv>was){if(!o&&!had.has(x.title))D[x.id]=x}
+    if(x.up>was&&o&&o!==x){if(!o.updated&&!!o.tpl===!!x.tpl)D[x.id]={...x,...(o.rank!=null?{rank:o.rank}:{})};else if(x.run&&(!o.run||JSON.stringify(o.run)===RUN0[x.id]))D[x.id]={...o,run:x.run}}
+    const n=D[x.id];if(n&&x.rank&&n.rank==null&&!n.answer)n.rank=x.rank}
+   localStorage.setItem(LOCAL_KEY,JSON.stringify(D));localStorage.setItem(AK,ad)}}
  const put=()=>{localStorage.setItem(LOCAL_KEY,JSON.stringify(D));localStorage.setItem(SK,SEED_ID);on(D)};
  try{localStorage.setItem(SK,SEED_ID)}catch{}
  addEventListener('storage',e=>{if(e.key===LOCAL_KEY){D=read()||{};on(D)}});on(D);
